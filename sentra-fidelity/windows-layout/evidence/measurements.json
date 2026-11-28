@@ -1,0 +1,2531 @@
+{
+  "thresholds": {
+    "boxCssPx": 1,
+    "textCssPx": 1,
+    "lineCount": "exact"
+  },
+  "sections": {
+    "tuning": {
+      "stock": {
+        "layout": {
+          "passed": 140,
+          "total": 185
+        },
+        "text": {
+          "passed": 71,
+          "total": 93
+        },
+        "misses": [
+          {
+            "category": "layout",
+            "probe": "input-copy-control",
+            "field": "#source",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 185,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial] versus candidate [Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-copy-control",
+            "field": "#destination",
+            "expected": {
+              "x": 201,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 209,
+              "y": 24,
+              "width": 185,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial] versus candidate [Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-copy-meta",
+            "field": "#source",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 185,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial] versus candidate [Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-copy-meta",
+            "field": "#destination",
+            "expected": {
+              "x": 201,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 209,
+              "y": 24,
+              "width": 185,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial] versus candidate [Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-profile-modifier",
+            "field": "#editor",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 185,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Times New Roman] versus candidate [Liberation Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-select-all-control",
+            "field": "#editor",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 185,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Times New Roman] versus candidate [Liberation Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-select-all-meta",
+            "field": "#editor",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 185,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Times New Roman] versus candidate [Liberation Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-date",
+            "field": "#control",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 116.328125,
+              "height": 21.328125
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 125.328125,
+              "height": 21.328125
+            },
+            "cause": "Native control geometry remains Linux; causal contribution has not been isolated",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-text-input",
+            "field": "#control",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 185,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial] versus candidate [Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-v2-button",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 63
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 61
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [DejaVu Sans, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-v2-button",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 23
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [DejaVu Sans, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-v2-button",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 162.125,
+              "height": 23
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 165.84375,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [DejaVu Sans, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-v2-input",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 185,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [DejaVu Sans, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-emoji",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 80
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 89
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI, Segoe UI Emoji] versus candidate [DejaVu Sans, Noto Sans, Noto Sans Symbols2]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-emoji",
+            "field": "7:body",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 1232,
+              "height": 32
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 1232,
+              "height": 41
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI, Segoe UI Emoji] versus candidate [DejaVu Sans, Noto Sans, Noto Sans Symbols2]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-emoji",
+            "field": "#sample",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 151.546875,
+              "height": 32
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 139.40625,
+              "height": 41
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI, Segoe UI Emoji] versus candidate [DejaVu Sans, Noto Sans, Noto Sans Symbols2]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-emoji",
+            "field": "width",
+            "expected": 151.546875,
+            "actual": 139.40625,
+            "cause": "Measured font selection differs: Windows [Segoe UI, Segoe UI Emoji] versus candidate [DejaVu Sans, Noto Sans, Noto Sans Symbols2]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-emoji",
+            "field": "height",
+            "expected": 32,
+            "actual": 41,
+            "cause": "Measured font selection differs: Windows [Segoe UI, Segoe UI Emoji] versus candidate [DejaVu Sans, Noto Sans, Noto Sans Symbols2]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-monospace",
+            "field": "#sample",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 489.921875,
+              "height": 27
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 621.328125,
+              "height": 28
+            },
+            "cause": "Frozen probe quotes the generic name, making it a named-family request. Windows falls back to Times New Roman; Linux fontconfig resolves that name through the requested alias. Probe unchanged.",
+            "causeStatus": "observed"
+          },
+          {
+            "category": "text",
+            "probe": "text-monospace",
+            "field": "width",
+            "expected": 489.921875,
+            "actual": 621.328125,
+            "cause": "Frozen probe quotes the generic name, making it a named-family request. Windows falls back to Times New Roman; Linux fontconfig resolves that name through the requested alias. Probe unchanged.",
+            "causeStatus": "observed"
+          },
+          {
+            "category": "layout",
+            "probe": "text-segoe-ui",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 80
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 75
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-segoe-ui",
+            "field": "7:body",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 1232,
+              "height": 32
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 1232,
+              "height": 27
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-segoe-ui",
+            "field": "#sample",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 519.21875,
+              "height": 32
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 489.921875,
+              "height": 27
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-segoe-ui",
+            "field": "width",
+            "expected": 519.21875,
+            "actual": 489.921875,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-segoe-ui",
+            "field": "height",
+            "expected": 32,
+            "actual": 27,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-system-ui",
+            "field": "#sample",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 519.21875,
+              "height": 32
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 543.703125,
+              "height": 33
+            },
+            "cause": "Frozen probe quotes the generic name, making it a named-family request. Windows falls back to Times New Roman; Linux fontconfig resolves that name through the requested alias. Probe unchanged.",
+            "causeStatus": "observed"
+          },
+          {
+            "category": "text",
+            "probe": "text-system-ui",
+            "field": "width",
+            "expected": 519.21875,
+            "actual": 543.703125,
+            "cause": "Frozen probe quotes the generic name, making it a named-family request. Windows falls back to Times New Roman; Linux fontconfig resolves that name through the requested alias. Probe unchanged.",
+            "causeStatus": "observed"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-sans-serif",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 66
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 64
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [DejaVu Sans, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-sans-serif",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 26
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [DejaVu Sans, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-sans-serif",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 317.84375,
+              "height": 26
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 319.109375,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [DejaVu Sans, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-sans-serif",
+            "field": "width",
+            "expected": 317.84375,
+            "actual": 319.109375,
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [DejaVu Sans, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-sans-serif",
+            "field": "height",
+            "expected": 26,
+            "actual": 24,
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [DejaVu Sans, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-serif",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 66
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 64
+            },
+            "cause": "Measured font selection differs: Windows [Sylfaen, Times New Roman] versus candidate [DejaVu Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-serif",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 26
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Sylfaen, Times New Roman] versus candidate [DejaVu Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-serif",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 303.640625,
+              "height": 26
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 304.90625,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Sylfaen, Times New Roman] versus candidate [DejaVu Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-serif",
+            "field": "width",
+            "expected": 303.640625,
+            "actual": 304.90625,
+            "cause": "Measured font selection differs: Windows [Sylfaen, Times New Roman] versus candidate [DejaVu Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-serif",
+            "field": "height",
+            "expected": 26,
+            "actual": 24,
+            "cause": "Measured font selection differs: Windows [Sylfaen, Times New Roman] versus candidate [DejaVu Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-12-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 21,
+              "width": 131.625,
+              "height": 16
+            },
+            "actual": {
+              "x": 20,
+              "y": 23,
+              "width": 126.4375,
+              "height": 15
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-12-400",
+            "field": "width",
+            "expected": 131.625,
+            "actual": 126.4375,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-12-700",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 21,
+              "width": 141.984375,
+              "height": 16
+            },
+            "actual": {
+              "x": 20,
+              "y": 23,
+              "width": 128.703125,
+              "height": 15
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-12-700",
+            "field": "width",
+            "expected": 141.984375,
+            "actual": 128.703125,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-16-400",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 61
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 58
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-16-400",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 21
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 18
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-16-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 175.5,
+              "height": 21
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 168.578125,
+              "height": 18
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-16-400",
+            "field": "width",
+            "expected": 175.5,
+            "actual": 168.578125,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-16-400",
+            "field": "height",
+            "expected": 21,
+            "actual": 18,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-24-400",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 72
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 67
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-24-400",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 32
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 27
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-24-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 263.25,
+              "height": 32
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 252.859375,
+              "height": 27
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-24-400",
+            "field": "width",
+            "expected": 263.25,
+            "actual": 252.859375,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-24-400",
+            "field": "height",
+            "expected": 32,
+            "actual": 27,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-24-700",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 72
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 67
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-24-700",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 32
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 27
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-24-700",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 283.96875,
+              "height": 32
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 257.40625,
+              "height": 27
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-24-700",
+            "field": "width",
+            "expected": 283.96875,
+            "actual": 257.40625,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-24-700",
+            "field": "height",
+            "expected": 32,
+            "actual": 27,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-system-ui-12-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 21,
+              "width": 131.625,
+              "height": 16
+            },
+            "actual": {
+              "x": 20,
+              "y": 21,
+              "width": 137.609375,
+              "height": 17
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-system-ui-12-400",
+            "field": "width",
+            "expected": 131.625,
+            "actual": 137.609375,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-wrap-cyrillic",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 219
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 248
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-wrap-cyrillic",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 179
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 208
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-wrap-cyrillic",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 36,
+              "width": 280,
+              "height": 147
+            },
+            "actual": {
+              "x": 20,
+              "y": 36,
+              "width": 280,
+              "height": 176
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-wrap-cyrillic",
+            "field": "height",
+            "expected": 147,
+            "actual": 176,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-wrap-cyrillic",
+            "field": "lineCount",
+            "expected": 7,
+            "actual": 8,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-wrap-georgian",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 282
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 292
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [DejaVu Sans, Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-wrap-georgian",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 242
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 252
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [DejaVu Sans, Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-wrap-georgian",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 36,
+              "width": 280,
+              "height": 210
+            },
+            "actual": {
+              "x": 20,
+              "y": 36,
+              "width": 280,
+              "height": 220
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [DejaVu Sans, Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-wrap-georgian",
+            "field": "height",
+            "expected": 210,
+            "actual": 220,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [DejaVu Sans, Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          }
+        ]
+      },
+      "windowsLayout": {
+        "layout": {
+          "passed": 156,
+          "total": 185
+        },
+        "text": {
+          "passed": 79,
+          "total": 93
+        },
+        "misses": [
+          {
+            "category": "layout",
+            "probe": "input-copy-control",
+            "field": "#source",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 158,
+              "height": 21
+            },
+            "cause": "Native control geometry remains Linux; causal contribution has not been isolated",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-copy-control",
+            "field": "#destination",
+            "expected": {
+              "x": 201,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 182,
+              "y": 24,
+              "width": 158,
+              "height": 21
+            },
+            "cause": "Native control geometry remains Linux; causal contribution has not been isolated",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-copy-meta",
+            "field": "#source",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 158,
+              "height": 21
+            },
+            "cause": "Native control geometry remains Linux; causal contribution has not been isolated",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-copy-meta",
+            "field": "#destination",
+            "expected": {
+              "x": 201,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 182,
+              "y": 24,
+              "width": 158,
+              "height": 21
+            },
+            "cause": "Native control geometry remains Linux; causal contribution has not been isolated",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-profile-modifier",
+            "field": "#editor",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 158,
+              "height": 21
+            },
+            "cause": "Native control geometry remains Linux; causal contribution has not been isolated",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-select-all-control",
+            "field": "#editor",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 158,
+              "height": 21
+            },
+            "cause": "Native control geometry remains Linux; causal contribution has not been isolated",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "input-select-all-meta",
+            "field": "#editor",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 158,
+              "height": 21
+            },
+            "cause": "Native control geometry remains Linux; causal contribution has not been isolated",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-date",
+            "field": "#control",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 116.328125,
+              "height": 21.328125
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 124.328125,
+              "height": 21.328125
+            },
+            "cause": "Native control geometry remains Linux; causal contribution has not been isolated",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-text-input",
+            "field": "#control",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 158,
+              "height": 21
+            },
+            "cause": "Native control geometry remains Linux; causal contribution has not been isolated",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-v2-button",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 63
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 61
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [Arial, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-v2-button",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 23
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [Arial, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-v2-button",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 162.125,
+              "height": 23
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 165.84375,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [Arial, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "layout-v2-input",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 177,
+              "height": 21
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 158,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [Arial, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-emoji",
+            "field": "#sample",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 151.546875,
+              "height": 32
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 142.3125,
+              "height": 32
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI, Segoe UI Emoji] versus candidate [DejaVu Sans, Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-emoji",
+            "field": "width",
+            "expected": 151.546875,
+            "actual": 142.3125,
+            "cause": "Measured font selection differs: Windows [Segoe UI, Segoe UI Emoji] versus candidate [DejaVu Sans, Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-monospace",
+            "field": "#sample",
+            "expected": {
+              "x": 24,
+              "y": 24,
+              "width": 489.921875,
+              "height": 27
+            },
+            "actual": {
+              "x": 24,
+              "y": 24,
+              "width": 619.3125,
+              "height": 27
+            },
+            "cause": "Frozen probe quotes the generic name, making it a named-family request. Windows falls back to Times New Roman; Linux fontconfig resolves that name through the requested alias. Probe unchanged.",
+            "causeStatus": "observed"
+          },
+          {
+            "category": "text",
+            "probe": "text-monospace",
+            "field": "width",
+            "expected": 489.921875,
+            "actual": 619.3125,
+            "cause": "Frozen probe quotes the generic name, making it a named-family request. Windows falls back to Times New Roman; Linux fontconfig resolves that name through the requested alias. Probe unchanged.",
+            "causeStatus": "observed"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-sans-serif",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 66
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 64
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [Arial, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-sans-serif",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 26
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [Arial, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-sans-serif",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 317.84375,
+              "height": 26
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 319.109375,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [Arial, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-sans-serif",
+            "field": "width",
+            "expected": 317.84375,
+            "actual": 319.109375,
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [Arial, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-sans-serif",
+            "field": "height",
+            "expected": 26,
+            "actual": 24,
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [Arial, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-serif",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 66
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 64
+            },
+            "cause": "Measured font selection differs: Windows [Sylfaen, Times New Roman] versus candidate [DejaVu Sans, Times New Roman]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-serif",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 26
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Sylfaen, Times New Roman] versus candidate [DejaVu Sans, Times New Roman]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-serif",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 303.640625,
+              "height": 26
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 304.90625,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Sylfaen, Times New Roman] versus candidate [DejaVu Sans, Times New Roman]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-serif",
+            "field": "width",
+            "expected": 303.640625,
+            "actual": 304.90625,
+            "cause": "Measured font selection differs: Windows [Sylfaen, Times New Roman] versus candidate [DejaVu Sans, Times New Roman]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-serif",
+            "field": "height",
+            "expected": 26,
+            "actual": 24,
+            "cause": "Measured font selection differs: Windows [Sylfaen, Times New Roman] versus candidate [DejaVu Sans, Times New Roman]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-12-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 21,
+              "width": 131.625,
+              "height": 16
+            },
+            "actual": {
+              "x": 20,
+              "y": 21,
+              "width": 134.09375,
+              "height": 16
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-12-400",
+            "field": "width",
+            "expected": 131.625,
+            "actual": 134.09375,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-12-700",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 21,
+              "width": 141.984375,
+              "height": 16
+            },
+            "actual": {
+              "x": 20,
+              "y": 21,
+              "width": 134.09375,
+              "height": 16
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-12-700",
+            "field": "width",
+            "expected": 141.984375,
+            "actual": 134.09375,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-16-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 175.5,
+              "height": 21
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 178.78125,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-16-400",
+            "field": "width",
+            "expected": 175.5,
+            "actual": 178.78125,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-24-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 263.25,
+              "height": 32
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 268.171875,
+              "height": 32
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-24-400",
+            "field": "width",
+            "expected": 263.25,
+            "actual": 268.171875,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-24-700",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 283.96875,
+              "height": 32
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 268.171875,
+              "height": 32
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-24-700",
+            "field": "width",
+            "expected": 283.96875,
+            "actual": 268.171875,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-system-ui-12-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 21,
+              "width": 131.625,
+              "height": 16
+            },
+            "actual": {
+              "x": 20,
+              "y": 21,
+              "width": 134.09375,
+              "height": 16
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-system-ui-12-400",
+            "field": "width",
+            "expected": 131.625,
+            "actual": 134.09375,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-system-ui-12-700",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 21,
+              "width": 141.984375,
+              "height": 16
+            },
+            "actual": {
+              "x": 20,
+              "y": 21,
+              "width": 134.09375,
+              "height": 16
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-system-ui-12-700",
+            "field": "width",
+            "expected": 141.984375,
+            "actual": 134.09375,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-system-ui-16-700",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 189.3125,
+              "height": 21
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 178.78125,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-system-ui-16-700",
+            "field": "width",
+            "expected": 189.3125,
+            "actual": 178.78125,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          }
+        ]
+      },
+      "realVsReal": {
+        "layout": {
+          "passed": 185,
+          "total": 185
+        },
+        "text": {
+          "passed": 93,
+          "total": 93
+        },
+        "misses": []
+      }
+    },
+    "heldOut": {
+      "stock": {
+        "layout": {
+          "passed": 36,
+          "total": 51
+        },
+        "text": {
+          "passed": 38,
+          "total": 48
+        },
+        "misses": [
+          {
+            "category": "layout",
+            "probe": "layout-v2-select",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 169,
+              "height": 19
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 172,
+              "height": 19
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [DejaVu Sans, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-cursive",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 68
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 64
+            },
+            "cause": "Measured font selection differs: Windows [Comic Sans MS, Sylfaen] versus candidate [DejaVu Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-cursive",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 28
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Comic Sans MS, Sylfaen] versus candidate [DejaVu Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-cursive",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 327.109375,
+              "height": 28
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 304.90625,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Comic Sans MS, Sylfaen] versus candidate [DejaVu Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-cursive",
+            "field": "width",
+            "expected": 327.109375,
+            "actual": 304.90625,
+            "cause": "Measured font selection differs: Windows [Comic Sans MS, Sylfaen] versus candidate [DejaVu Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-cursive",
+            "field": "height",
+            "expected": 28,
+            "actual": 24,
+            "cause": "Measured font selection differs: Windows [Comic Sans MS, Sylfaen] versus candidate [DejaVu Sans, Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-monospace",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 66
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 64
+            },
+            "cause": "Measured font selection differs: Windows [Consolas, Sylfaen] versus candidate [DejaVu Sans Mono]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-monospace",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 26
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Consolas, Sylfaen] versus candidate [DejaVu Sans Mono]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-monospace",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 346.09375,
+              "height": 26
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 361.234375,
+              "height": 24
+            },
+            "cause": "Measured font selection differs: Windows [Consolas, Sylfaen] versus candidate [DejaVu Sans Mono]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-monospace",
+            "field": "width",
+            "expected": 346.09375,
+            "actual": 361.234375,
+            "cause": "Measured font selection differs: Windows [Consolas, Sylfaen] versus candidate [DejaVu Sans Mono]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-monospace",
+            "field": "height",
+            "expected": 26,
+            "actual": 24,
+            "cause": "Measured font selection differs: Windows [Consolas, Sylfaen] versus candidate [DejaVu Sans Mono]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-16-700",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 61
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 58
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-16-700",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 21
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 18
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-16-700",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 189.3125,
+              "height": 21
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 171.609375,
+              "height": 18
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-16-700",
+            "field": "width",
+            "expected": 189.3125,
+            "actual": 171.609375,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-16-700",
+            "field": "height",
+            "expected": 21,
+            "actual": 18,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Liberation Serif]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-system-ui-16-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 175.5,
+              "height": 21
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 183.484375,
+              "height": 22
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-system-ui-16-400",
+            "field": "width",
+            "expected": 175.5,
+            "actual": 183.484375,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-system-ui-24-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 263.25,
+              "height": 32
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 275.21875,
+              "height": 33
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-system-ui-24-400",
+            "field": "width",
+            "expected": 263.25,
+            "actual": 275.21875,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-wrap-latin",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 261
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 292
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-wrap-latin",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 221
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 252
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-wrap-latin",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 36,
+              "width": 280,
+              "height": 189
+            },
+            "actual": {
+              "x": 20,
+              "y": 36,
+              "width": 280,
+              "height": 220
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-wrap-latin",
+            "field": "height",
+            "expected": 189,
+            "actual": 220,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-wrap-latin",
+            "field": "lineCount",
+            "expected": 9,
+            "actual": 10,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Noto Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          }
+        ]
+      },
+      "windowsLayout": {
+        "layout": {
+          "passed": 44,
+          "total": 51
+        },
+        "text": {
+          "passed": 42,
+          "total": 48
+        },
+        "misses": [
+          {
+            "category": "layout",
+            "probe": "layout-v2-select",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 169,
+              "height": 19
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 172,
+              "height": 19
+            },
+            "cause": "Measured font selection differs: Windows [Arial, Sylfaen] versus candidate [Arial, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-cursive",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 327.109375,
+              "height": 28
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 328.359375,
+              "height": 28
+            },
+            "cause": "Measured font selection differs: Windows [Comic Sans MS, Sylfaen] versus candidate [Comic Sans MS, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-cursive",
+            "field": "width",
+            "expected": 327.109375,
+            "actual": 328.359375,
+            "cause": "Measured font selection differs: Windows [Comic Sans MS, Sylfaen] versus candidate [Comic Sans MS, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-default-monospace",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 346.09375,
+              "height": 26
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 370.484375,
+              "height": 25
+            },
+            "cause": "Measured font selection differs: Windows [Consolas, Sylfaen] versus candidate [Courier New, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-default-monospace",
+            "field": "width",
+            "expected": 346.09375,
+            "actual": 370.484375,
+            "cause": "Measured font selection differs: Windows [Consolas, Sylfaen] versus candidate [Courier New, DejaVu Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-segoe-ui-16-700",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 189.3125,
+              "height": 21
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 178.78125,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-segoe-ui-16-700",
+            "field": "width",
+            "expected": 189.3125,
+            "actual": 178.78125,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-system-ui-16-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 175.5,
+              "height": 21
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 178.78125,
+              "height": 21
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-system-ui-16-400",
+            "field": "width",
+            "expected": 175.5,
+            "actual": 178.78125,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-system-ui-24-400",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 263.25,
+              "height": 32
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 268.171875,
+              "height": 32
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-system-ui-24-400",
+            "field": "width",
+            "expected": 263.25,
+            "actual": 268.171875,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-v2-system-ui-24-700",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 283.96875,
+              "height": 32
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 268.171875,
+              "height": 32
+            },
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-v2-system-ui-24-700",
+            "field": "width",
+            "expected": 283.96875,
+            "actual": 268.171875,
+            "cause": "Measured font selection differs: Windows [Segoe UI] versus candidate [Sentra Layout Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          }
+        ]
+      },
+      "realVsReal": {
+        "layout": {
+          "passed": 51,
+          "total": 51
+        },
+        "text": {
+          "passed": 48,
+          "total": 48
+        },
+        "misses": []
+      }
+    },
+    "webfonts": {
+      "stock": {
+        "layout": {
+          "passed": 28,
+          "total": 32
+        },
+        "text": {
+          "passed": 23,
+          "total": 24
+        },
+        "misses": [
+          {
+            "category": "layout",
+            "probe": "text-webfont-4",
+            "field": "0:html",
+            "expected": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 359
+            },
+            "actual": {
+              "x": 0,
+              "y": 0,
+              "width": 1280,
+              "height": 303
+            },
+            "cause": "Measured font selection differs: Windows [Archivo Black, Arial] versus candidate [Archivo Black, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-webfont-4",
+            "field": "6:body",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 319
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 1240,
+              "height": 263
+            },
+            "cause": "Measured font selection differs: Windows [Archivo Black, Arial] versus candidate [Archivo Black, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-webfont-4",
+            "field": "#sample",
+            "expected": {
+              "x": 20,
+              "y": 20,
+              "width": 220,
+              "height": 301
+            },
+            "actual": {
+              "x": 20,
+              "y": 20,
+              "width": 220,
+              "height": 245
+            },
+            "cause": "Measured font selection differs: Windows [Archivo Black, Arial] versus candidate [Archivo Black, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "layout",
+            "probe": "text-webfont-4",
+            "field": "#following",
+            "expected": {
+              "x": 20,
+              "y": 321,
+              "width": 1240,
+              "height": 18
+            },
+            "actual": {
+              "x": 20,
+              "y": 265,
+              "width": 1240,
+              "height": 18
+            },
+            "cause": "Measured font selection differs: Windows [Archivo Black, Arial] versus candidate [Archivo Black, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          },
+          {
+            "category": "text",
+            "probe": "text-webfont-4",
+            "field": "height",
+            "expected": 301,
+            "actual": 245,
+            "cause": "Measured font selection differs: Windows [Archivo Black, Arial] versus candidate [Archivo Black, Liberation Sans]. Substitute/missing-glyph metrics are not equivalent; contribution to each box not isolated.",
+            "causeStatus": "hypothesis"
+          }
+        ]
+      },
+      "windowsLayout": {
+        "layout": {
+          "passed": 32,
+          "total": 32
+        },
+        "text": {
+          "passed": 24,
+          "total": 24
+        },
+        "misses": []
+      },
+      "realVsReal": {
+        "layout": {
+          "passed": 32,
+          "total": 32
+        },
+        "text": {
+          "passed": 24,
+          "total": 24
+        },
+        "misses": []
+      }
+    },
+    "typoControl": {
+      "stock": {
+        "layout": {
+          "passed": 4,
+          "total": 4
+        },
+        "text": {
+          "passed": 3,
+          "total": 3
+        },
+        "misses": []
+      },
+      "windowsLayout": {
+        "layout": {
+          "passed": 4,
+          "total": 4
+        },
+        "text": {
+          "passed": 3,
+          "total": 3
+        },
+        "misses": []
+      },
+      "realVsReal": {
+        "layout": {
+          "passed": 4,
+          "total": 4
+        },
+        "text": {
+          "passed": 3,
+          "total": 3
+        },
+        "misses": []
+      }
+    }
+  }
+}

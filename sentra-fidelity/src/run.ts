@@ -32,6 +32,11 @@ async function driveInput(options: { page: Page; name: string; modifier: string;
  if(name==='input-pointer-events') { if(touch) await page.locator('#target').tap(); else await page.locator('#target').click(); }
 }
 export async function run(options: RunOptions): Promise<string> {
+ if(options.profileName==='windows-layout') {
+  process.env.SENTRA_WORKER_IDENTITY_SHIM='1';process.env.SENTRA_WORKER_HEADERS='1';process.env.SENTRA_SHARED_FETCH='1';process.env.SENTRA_SW_RESUME_EARLY='1';
+  const capture=await import('../analysis/font-and-capture-experiments/src/capture.js');
+  return capture.run({profileName:'windows-layout',out:options.out,baseline:options.baseline});
+ }
  if(Boolean(options.real)===Boolean(options.profileName)) throw new Error('Choose exactly one of --real or --profile NAME');
  let profile: Profile|null=null;
  if(options.profileName) { if(!/^[a-z0-9-]+$/.test(options.profileName)) throw new Error('Invalid profile name'); profile=parseProfile(JSON.parse(await readFile(resolve(root,'profiles',options.profileName+'.json'),'utf8')) as unknown); }

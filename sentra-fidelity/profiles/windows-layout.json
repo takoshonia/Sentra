@@ -1,0 +1,34 @@
+{
+  "name": "windows-layout",
+  "targetOs": "windows",
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "touch": false,
+  "scrollbarStyle": "classic",
+  "fonts": {
+    "standard": "Times New Roman",
+    "serif": "Times New Roman",
+    "sansSerif": "Arial",
+    "fixed": "Courier New"
+  },
+  "modifierKey": "Control",
+  "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/{{chromeVersion}} Safari/537.36",
+  "platform": "Win32",
+  "clientHints": {
+    "platform": "Windows",
+    "platformVersion": "19.0.0",
+    "architecture": "x86",
+    "bitness": "64",
+    "model": "",
+    "mobile": false
+  },
+  "media": {
+    "colorScheme": "light",
+    "reducedMotion": "no-preference",
+    "forcedColors": "none"
+  },
+  "useReferenceIdentity": true
+}

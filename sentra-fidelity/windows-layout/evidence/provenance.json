@@ -1,0 +1,25 @@
+{
+  "nativeWorkflow": "https://github.com/takoshonia/Breakpoint/actions/runs/46178912890",
+  "baseRevision": "eecffd07e0deaba72a7c76d47b1476ffb4723852",
+  "captureFiles": {
+    "native/full/repeat-0/run.json": "e55918f565410c5c76636c895127a0a0fd8eb3078752e26894cab697df17fca8",
+    "native/full/repeat-0/identity-preflight.json": "4e50e4840579fa8e3231b0f839fd1db8c83679480cbb2dca86f35d16b0d5ccd9",
+    "native/full/repeat-1/run.json": "f5b86f954e25d87298e8a92889347a18fc1e005c52cbd37d5bc36afe27f2a9f6",
+    "native/full/repeat-1/identity-preflight.json": "4e50e4840579fa8e3231b0f839fd1db8c83679480cbb2dca86f35d16b0d5ccd9",
+    "native/webfonts/repeat-0/run.json": "221c75f002ea7c1920ec23cf4d537c38b501c29442eefe8326d9d92dc41dab9f",
+    "native/webfonts/repeat-0/identity-preflight.json": "4e50e4840579fa8e3231b0f839fd1db8c83679480cbb2dca86f35d16b0d5ccd9",
+    "native/webfonts/repeat-1/run.json": "5148ce8f7716669aa6ce700ffde1b00d93154fd990a9981f7e337c2490712d4d",
+    "native/webfonts/repeat-1/identity-preflight.json": "4e50e4840579fa8e3231b0f839fd1db8c83679480cbb2dca86f35d16b0d5ccd9",
+    "stock/full/repeat-0/run.json": "62b73d82e8f3ad2f9c88eb5b3a0ea78fdec434a8a0a9a624a972035bc65d15d3",
+    "stock/full/repeat-0/identity-preflight.json": "fc9807e802db94dc9dbd2b2191681b00ded6ed805b90d5b53b083a8a4d3d316d",
+    "stock/webfonts/repeat-0/run.json": "641195f2bbeaae05cf9e42130251f5521f4e2d3f611eb25f540cc43b0b9e90c9",
+    "stock/webfonts/repeat-0/identity-preflight.json": "fc9807e802db94dc9dbd2b2191681b00ded6ed805b90d5b53b083a8a4d3d316d",
+    "profile/full/repeat-0/run.json": "1df1042a331e52796564fbf2f6f3929bc5fead681fb3730ca16cfb3b48096404",
+    "profile/full/repeat-0/fonts.json": "2480d7254b5343c8437a1f84c93cc30c2c7e620dc0547b7448dbcd6d07ba815a",
+    "profile/full/repeat-0/identity-preflight.json": "7eeea43e422a675748acb3bb5ae796193deffe7461f5926f5fda211526eca9c9",
+    "profile/webfonts/repeat-0/run.json": "36c78c6af7fdd3790ee10d5debba7517bd2cf282ac72013901d87006f6287c2c",
+    "profile/webfonts/repeat-0/fonts.json": "687776bd24eaa6f415e280e4032bc156d5ace206de82c8f22d10597f049a15c3",
+    "profile/webfonts/repeat-0/identity-preflight.json": "b5d5d133ec82799feb21fdaa301bcff5d34c9108f56b280fcfe650ee2692dcb5"
+  },
+  "note": "Layout/text evidence only. Screenshots are intentionally not archived or scored. Full native artifact remains on the linked CI run."
+}

@@ -1,0 +1,37 @@
+{
+  "workflow": "https://github.com/takoshonia/Breakpoint/actions/runs/46177229883",
+  "sourceRevision": "8dfe1fa",
+  "chromeVersion": "158.0.8127.88",
+  "mode": "headless",
+  "fontSha256": "3632d2f32137dffe7ecdb98a8a33f5ea465a8f728025029400201f70139e5f55",
+  "fontUnitsPerEm": 2048,
+  "controlMetrics": {
+    "hhea": [
+      1600,
+      -400,
+      123
+    ],
+    "win": [
+      2200,
+      -600
+    ],
+    "typo": [
+      1500,
+      -500,
+      50
+    ]
+  },
+  "cssFontSize": 32,
+  "genuineWindows": {
+    "repetitions": 2,
+    "lineCount": 5,
+    "height": 160,
+    "heightPerLine": 32
+  },
+  "stockLinuxDocker": {
+    "lineCount": 5,
+    "height": 160,
+    "heightPerLine": 32
+  },
+  "inference": "Both use typographic metrics: distinct hhea gives approximately 33 px/line and win approximately 44 px/line, versus observed 32. All five unmodified OFL typo-bit fonts also have identical aggregate line heights and line counts on Linux and Windows. Preserve original font bytes when USE_TYPO_METRICS is on. Scope is this pinned Chrome/font corpus, not every browser."
+}

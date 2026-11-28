@@ -202,3 +202,21 @@ For new analysis, keep artifacts separated and run `npx tsx src/calibrate.ts REF
 Static offline development fixtures, not arbitrary apps or a whole-OS fidelity percentage. No Windows/macOS kernel/API compatibility, native dialogs, GPU equivalence, browser extensions, real touch hardware, Safari/WebKit, Firefox, Android or iOS. Headless results do not establish headed desktop fidelity. No proprietary fonts are redistributed; missing Segoe UI/Helvetica/system/emoji fonts and native rasterization can remain host-specific. Generic font-family and scrollbar controls may produce no improvement. Identity is deliberately fitted from a reference and can reach 100% without matching fonts/input.
 
 Scores apply to this **(Linux host, profile, Chrome versions, OS reference, fixture suite, calibration)** tuple. Browser patch versions and OS/font updates can still change results within a Chrome major. These are small dependent fixture counts, not a statistical population estimate. Profile tuning on the same fixtures can overfit; no held-out application validation or performance/financial savings are claimed. A separate local Mac smoke run verifies portability but is not the Linux fidelity claim.
+
+
+## Windows-layout: Linux Docker font layout layer
+
+Run `./tools/windows-layout https://example.com ./windows-layout/results/example` from this directory. It builds pinned Chrome/Linux, checks all eight identity surfaces, opens the URL, and returns `results.json` plus `fonts.json`. HTTP fonts are patched by SHA256 cache; patch failures preserve original responses. Missing requested fonts mark affected elements `layout not reliable`.
+
+This layer reproduces selected Windows vertical font metrics and family choices. It does not reproduce pixels, Windows native controls, missing licensed fonts, macOS, or an entire Windows OS. Segoe UI/system-ui use renamed, patched Selawik; this remains a substitute. Microsoft core fonts download at build time and are not committed. Inlined `data:` fonts are not intercepted; target service workers are blocked to prevent fonts bypassing interception.
+
+[Usage, implementation, evidence and limits](windows-layout/README.md). [Genuine Windows CI](https://github.com/takoshonia/Breakpoint/actions/runs/46178912890). Frozen existing baselines, probes and thresholds are unchanged.
+
+| Set | Stock layout | windows-layout | Windows ceiling | Stock text | windows-layout text | Windows ceiling text |
+|---|---:|---:|---:|---:|---:|---:|
+| Tuning | 140/185 | 156/185 | 185/185 | 71/93 | 79/93 | 93/93 |
+| Held-out | 36/51 | 44/51 | 51/51 | 38/48 | 42/48 | 48/48 |
+| Eight web fonts | 28/32 | 32/32 | 32/32 | 23/24 | 24/24 | 24/24 |
+| Typo-bit control | 4/4 | 4/4 | 4/4 | 3/3 | 3/3 | 3/3 |
+
+Counts are observations, not independent bugs or whole-OS fidelity. No overall percentage is claimed. Every remaining layout/text miss is listed in [the report](windows-layout/evidence/report.md); unisolated causal explanations are labelled hypotheses.

@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "patched": [],
+  "unchanged": [],
+  "failures": [],
+  "missingFamilies": [
+    "Helvetica"
+  ],
+  "elements": [
+    {
+      "frame": "http://127.0.0.1:45365/text-helvetica.html",
+      "selector": "#sample",
+      "families": [
+        "Helvetica"
+      ],
+      "reliability": "layout not reliable"
+    },
+    {
+      "frame": "http://127.0.0.1:45365/text-v2-helvetica-12-400.html",
+      "selector": "#sample",
+      "families": [
+        "Helvetica"
+      ],
+      "reliability": "layout not reliable"
+    },
+    {
+      "frame": "http://127.0.0.1:45365/text-v2-helvetica-12-700.html",
+      "selector": "#sample",
+      "families": [
+        "Helvetica"
+      ],
+      "reliability": "layout not reliable"
+    },
+    {
+      "frame": "http://127.0.0.1:45365/text-v2-helvetica-16-400.html",
+      "selector": "#sample",
+      "families": [
+        "Helvetica"
+      ],
+      "reliability": "layout not reliable"
+    },
+    {
+      "frame": "http://127.0.0.1:45365/text-v2-helvetica-16-700.html",
+      "selector": "#sample",
+      "families": [
+        "Helvetica"
+      ],
+      "reliability": "layout not reliable"
+    },
+    {
+      "frame": "http://127.0.0.1:45365/text-v2-helvetica-24-400.html",
+      "selector": "#sample",
+      "families": [
+        "Helvetica"
+      ],
+      "reliability": "layout not reliable"
+    },
+    {
+      "frame": "http://127.0.0.1:45365/text-v2-helvetica-24-700.html",
+      "selector": "#sample",
+      "families": [
+        "Helvetica"
+      ],
+      "reliability": "layout not reliable"
+    }
+  ],
+  "limits": [
+    "data: font URLs are not intercepted",
+    "Target context blocks service workers so HTTP fonts cannot bypass response interception",
+    "Segoe UI/system-ui use Sentra Layout Sans (modified Selawik), not Segoe UI",
+    "Missing fonts mark requested-family elements conservatively; this is not glyph coverage proof",
+    "Audits cover frame DOM elements, not closed shadow trees, canvas text or pseudo-element-only font requests"
+  ]
+}

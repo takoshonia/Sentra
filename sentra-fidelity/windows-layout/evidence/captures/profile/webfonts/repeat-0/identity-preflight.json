@@ -1,0 +1,487 @@
+{
+  "scope": "Identity consistency after target initialization; worker startup identity is not guaranteed",
+  "contract": "identity-v3-native-header-shape",
+  "headerPolicy": "Missing header is not a contradiction; profiled runs exactly match per-surface genuine header presence/value",
+  "passed": true,
+  "passedCount": 8,
+  "total": 8,
+  "checks": [
+    {
+      "surface": "page",
+      "passed": true,
+      "mismatches": [],
+      "actual": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "hints": {
+          "architecture": "x86",
+          "bitness": "64",
+          "brands": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158"
+            }
+          ],
+          "formFactors": [
+            "Desktop"
+          ],
+          "fullVersionList": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24.0.0.0"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158.0.8127.88"
+            }
+          ],
+          "mobile": false,
+          "model": "",
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "wow64": false
+        },
+        "network": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Windows"
+        }
+      }
+    },
+    {
+      "surface": "sameOriginFrame",
+      "passed": true,
+      "mismatches": [],
+      "actual": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "hints": {
+          "architecture": "x86",
+          "bitness": "64",
+          "brands": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158"
+            }
+          ],
+          "formFactors": [
+            "Desktop"
+          ],
+          "fullVersionList": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24.0.0.0"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158.0.8127.88"
+            }
+          ],
+          "mobile": false,
+          "model": "",
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "wow64": false
+        },
+        "network": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Windows"
+        }
+      }
+    },
+    {
+      "surface": "crossOriginFrame",
+      "passed": true,
+      "mismatches": [],
+      "actual": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "hints": {
+          "architecture": "x86",
+          "bitness": "64",
+          "brands": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158"
+            }
+          ],
+          "formFactors": [
+            "Desktop"
+          ],
+          "fullVersionList": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24.0.0.0"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158.0.8127.88"
+            }
+          ],
+          "mobile": false,
+          "model": "",
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "wow64": false
+        },
+        "network": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Windows"
+        }
+      }
+    },
+    {
+      "surface": "popup",
+      "passed": true,
+      "mismatches": [],
+      "actual": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "hints": {
+          "architecture": "x86",
+          "bitness": "64",
+          "brands": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158"
+            }
+          ],
+          "formFactors": [
+            "Desktop"
+          ],
+          "fullVersionList": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24.0.0.0"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158.0.8127.88"
+            }
+          ],
+          "mobile": false,
+          "model": "",
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "wow64": false
+        },
+        "network": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Windows"
+        }
+      }
+    },
+    {
+      "surface": "dedicatedWorker",
+      "passed": true,
+      "mismatches": [],
+      "actual": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "hints": {
+          "architecture": "x86",
+          "bitness": "64",
+          "brands": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158"
+            }
+          ],
+          "formFactors": [
+            "Desktop"
+          ],
+          "fullVersionList": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24.0.0.0"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158.0.8127.88"
+            }
+          ],
+          "mobile": false,
+          "model": "",
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "wow64": false
+        },
+        "network": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Windows"
+        }
+      }
+    },
+    {
+      "surface": "sharedWorker",
+      "passed": true,
+      "mismatches": [],
+      "actual": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "hints": {
+          "architecture": "x86",
+          "bitness": "64",
+          "brands": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158"
+            }
+          ],
+          "formFactors": [
+            "Desktop"
+          ],
+          "fullVersionList": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24.0.0.0"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158.0.8127.88"
+            }
+          ],
+          "mobile": false,
+          "model": "",
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "wow64": false
+        },
+        "network": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Windows"
+        }
+      }
+    },
+    {
+      "surface": "serviceWorker",
+      "passed": true,
+      "mismatches": [],
+      "actual": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "hints": {
+          "architecture": "x86",
+          "bitness": "64",
+          "brands": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158"
+            }
+          ],
+          "formFactors": [
+            "Desktop"
+          ],
+          "fullVersionList": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24.0.0.0"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158.0.8127.88"
+            }
+          ],
+          "mobile": false,
+          "model": "",
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "wow64": false
+        },
+        "network": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Windows"
+        }
+      }
+    },
+    {
+      "surface": "secondContext",
+      "passed": true,
+      "mismatches": [],
+      "actual": {
+        "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+        "platform": "Win32",
+        "hints": {
+          "architecture": "x86",
+          "bitness": "64",
+          "brands": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158"
+            }
+          ],
+          "formFactors": [
+            "Desktop"
+          ],
+          "fullVersionList": [
+            {
+              "brand": "Not.A/Brand",
+              "version": "24.0.0.0"
+            },
+            {
+              "brand": "Chromium",
+              "version": "158.0.8127.88"
+            }
+          ],
+          "mobile": false,
+          "model": "",
+          "platform": "Windows",
+          "platformVersion": "19.0.0",
+          "wow64": false
+        },
+        "network": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Windows"
+        }
+      }
+    }
+  ],
+  "errors": [],
+  "attachedTargets": [
+    {
+      "type": "browser_ui",
+      "url": "chrome://omnibox-popup.top-chrome/",
+      "applied": [
+        "Emulation"
+      ],
+      "errors": [],
+      "initialized": true
+    },
+    {
+      "type": "page",
+      "url": "about:blank",
+      "applied": [
+        "Emulation"
+      ],
+      "errors": [],
+      "initialized": true
+    },
+    {
+      "type": "iframe",
+      "url": "",
+      "applied": [
+        "Emulation"
+      ],
+      "errors": [],
+      "initialized": true
+    },
+    {
+      "type": "page",
+      "url": "",
+      "applied": [
+        "Emulation"
+      ],
+      "errors": [],
+      "initialized": true
+    },
+    {
+      "type": "worker",
+      "url": "http://127.0.0.1:39185/worker.js",
+      "applied": [
+        "Emulation",
+        "detectable WorkerNavigator JS getters",
+        "worker network platform header override"
+      ],
+      "errors": [],
+      "initialized": true
+    },
+    {
+      "type": "shared_worker",
+      "url": "http://127.0.0.1:39185/shared.js",
+      "applied": [
+        "Emulation",
+        "detectable WorkerNavigator JS getters",
+        "worker network platform header override",
+        "shared-worker Fetch platform header override"
+      ],
+      "errors": [],
+      "initialized": true
+    },
+    {
+      "type": "service_worker",
+      "url": "http://127.0.0.1:39185/service.js",
+      "applied": [
+        "service-worker resumed before overrides: startup identity is NOT guaranteed",
+        "Emulation",
+        "detectable WorkerNavigator JS getters",
+        "worker network platform header override"
+      ],
+      "errors": [],
+      "initialized": true
+    },
+    {
+      "type": "service_worker",
+      "url": "http://127.0.0.1:39185/service.js",
+      "applied": [
+        "service-worker resumed before overrides: startup identity is NOT guaranteed",
+        "Emulation",
+        "detectable WorkerNavigator JS getters",
+        "worker network platform header override"
+      ],
+      "errors": [],
+      "initialized": true
+    },
+    {
+      "type": "service_worker",
+      "url": "http://127.0.0.1:39185/service.js",
+      "applied": [
+        "service-worker resumed before overrides: startup identity is NOT guaranteed",
+        "Emulation",
+        "detectable WorkerNavigator JS getters",
+        "worker network platform header override"
+      ],
+      "errors": [],
+      "initialized": true
+    },
+    {
+      "type": "browser_ui",
+      "url": "chrome://omnibox-popup.top-chrome/",
+      "applied": [
+        "Emulation"
+      ],
+      "errors": [],
+      "initialized": true
+    },
+    {
+      "type": "page",
+      "url": "about:blank",
+      "applied": [
+        "Emulation"
+      ],
+      "errors": [],
+      "initialized": true
+    }
+  ],
+  "method": "paused recursive CDP auto-attach, Emulation with Network fallback"
+}

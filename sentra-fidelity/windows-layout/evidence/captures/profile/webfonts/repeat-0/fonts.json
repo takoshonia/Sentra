@@ -1,0 +1,110 @@
+{
+  "schema": 1,
+  "patched": [
+    {
+      "url": "http://127.0.0.1:40903/fonts/ArchivoBlack-Regular.ttf",
+      "sha256": "dd9a89a019b4849f66ab75455fe7bdf931311042cbb0f0f97acc061539703180",
+      "status": "patched",
+      "before": [
+        878,
+        -210,
+        0
+      ],
+      "after": [
+        1035,
+        -312,
+        0
+      ],
+      "reason": "legacy Windows metrics",
+      "outputSha256": "a1bd87ff7f387a301b2537a4f594409925bb9534672975353cbc3989fb735f3b"
+    }
+  ],
+  "unchanged": [
+    {
+      "url": "http://127.0.0.1:40903/fonts/typo-control.ttf",
+      "sha256": "3632d2f32137dffe7ecdb98a8a33f5ea465a8f728025029400201f70139e5f55",
+      "status": "unchanged",
+      "reason": "USE_TYPO_METRICS: native typo metrics preserved (Windows CI 46177229883)",
+      "outputSha256": "3632d2f32137dffe7ecdb98a8a33f5ea465a8f728025029400201f70139e5f55"
+    },
+    {
+      "url": "http://127.0.0.1:40903/fonts/Abel-Regular.ttf",
+      "sha256": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4",
+      "status": "unchanged",
+      "before": [
+        2006,
+        -604,
+        0
+      ],
+      "after": [
+        2006,
+        -604,
+        0
+      ],
+      "reason": "metrics already agree",
+      "outputSha256": "8809dcad25318225052f88333e208c5aad4adcb7b2c934c135735ec19aa410b4"
+    },
+    {
+      "url": "http://127.0.0.1:40903/fonts/AmaticSC-Regular.ttf",
+      "sha256": "513a76f96d39a5366bd27c258674aaea35ee51c42b8f3060387f74649ee8c8aa",
+      "status": "unchanged",
+      "reason": "USE_TYPO_METRICS: native typo metrics preserved (Windows CI 46177229883)",
+      "outputSha256": "513a76f96d39a5366bd27c258674aaea35ee51c42b8f3060387f74649ee8c8aa"
+    },
+    {
+      "url": "http://127.0.0.1:40903/fonts/Anton-Regular.ttf",
+      "sha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab",
+      "status": "unchanged",
+      "reason": "USE_TYPO_METRICS: native typo metrics preserved (Windows CI 46177229883)",
+      "outputSha256": "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab"
+    },
+    {
+      "url": "http://127.0.0.1:40903/fonts/Bangers-Regular.ttf",
+      "sha256": "4160a7311de9342674cce9160cde9fcbb30f48190397d86ff1b70b455af65824",
+      "status": "unchanged",
+      "reason": "USE_TYPO_METRICS: native typo metrics preserved (Windows CI 46177229883)",
+      "outputSha256": "4160a7311de9342674cce9160cde9fcbb30f48190397d86ff1b70b455af65824"
+    },
+    {
+      "url": "http://127.0.0.1:40903/fonts/Barlow-Regular.ttf",
+      "sha256": "95aa02c7c43096e0dd44d787ba6216864a67157e402adab59b35572e0c1577ea",
+      "status": "unchanged",
+      "reason": "USE_TYPO_METRICS: native typo metrics preserved (Windows CI 46177229883)",
+      "outputSha256": "95aa02c7c43096e0dd44d787ba6216864a67157e402adab59b35572e0c1577ea"
+    },
+    {
+      "url": "http://127.0.0.1:40903/fonts/Carlito-Regular.ttf",
+      "sha256": "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595",
+      "status": "unchanged",
+      "before": [
+        1950,
+        -550,
+        0
+      ],
+      "after": [
+        1950,
+        -550,
+        0
+      ],
+      "reason": "metrics already agree",
+      "outputSha256": "f6418f708baede9789daef5d458c0f53d2a888af9820e8062934e504fedc6595"
+    },
+    {
+      "url": "http://127.0.0.1:40903/fonts/CabinCondensed-Regular.ttf",
+      "sha256": "d3ad2ca1872bc3a8664ba913314b2f85fef015d0a7cb3007a7ca6420b84e574d",
+      "status": "unchanged",
+      "reason": "USE_TYPO_METRICS: native typo metrics preserved (Windows CI 46177229883)",
+      "outputSha256": "d3ad2ca1872bc3a8664ba913314b2f85fef015d0a7cb3007a7ca6420b84e574d"
+    }
+  ],
+  "failures": [],
+  "missingFamilies": [],
+  "elements": [],
+  "limits": [
+    "data: font URLs are not intercepted",
+    "Target context blocks service workers so HTTP fonts cannot bypass response interception",
+    "Segoe UI/system-ui use Sentra Layout Sans (modified Selawik), not Segoe UI",
+    "Missing fonts mark requested-family elements conservatively; this is not glyph coverage proof",
+    "Audits cover frame DOM elements, not closed shadow trees, canvas text or pseudo-element-only font requests"
+  ]
+}

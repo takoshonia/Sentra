@@ -1,0 +1,1924 @@
+{
+  "schema": 1,
+  "captureContract": "fidelity-v2-font-capture",
+  "commandLine": {
+    "arguments": [
+      "D:\\a\\_temp/pinned-chrome/chrome-win64/chrome.exe",
+      "--disable-field-trial-config",
+      "--disable-background-networking",
+      "--disable-background-timer-throttling",
+      "--disable-backgrounding-occluded-windows",
+      "--disable-back-forward-cache",
+      "--disable-breakpad",
+      "--disable-component-extensions-with-background-pages",
+      "--disable-component-update",
+      "--no-default-browser-check",
+      "--disable-default-apps",
+      "--disable-dev-shm-usage",
+      "--disable-edgeupdater",
+      "--disable-extensions",
+      "--disable-features=AvoidUnnecessaryBeforeUnloadCheckSync,DestroyProfileOnBrowserClose,HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,LensOverlay,MediaRouter,PaintHolding,ThirdPartyStoragePartitioning,AvoidCorsURLLoaderRestartOnRedirect,TcpPortRandomizationWin,OptimizationHints,NetworkTimeServiceQuerying,AimEnabled,PreconnectToSearch,msForceBrowserSignIn,msEdgeUpdateLaunchServicesPreferredVersion",
+      "--enable-features=CDPScreenshotNewSurface,SkipListAccountsWithoutGaiaCookies",
+      "--allow-pre-commit-input",
+      "--disable-hang-monitor",
+      "--disable-ipc-flooding-protection",
+      "--disable-popup-blocking",
+      "--disable-prompt-on-repost",
+      "--disable-renderer-backgrounding",
+      "--disable-updater-scheduler",
+      "--force-color-profile=srgb",
+      "--metrics-recording-only",
+      "--no-first-run",
+      "--password-store=basic",
+      "--use-mock-keychain",
+      "--no-service-autorun",
+      "--disable-search-engine-choice-screen",
+      "--unsafely-disable-devtools-self-xss-warnings",
+      "--enable-unsafe-swiftshader",
+      "--edge-skip-compat-layer-relaunch",
+      "--disable-stack-profiler",
+      "--disable-infobars",
+      "--disable-sync",
+      "--do-not-de-elevate",
+      "--headless",
+      "--mute-audio",
+      "--no-sandbox",
+      "--user-data-dir=C:\\Users\\RUNNER~1\\AppData\\Local\\Temp\\playwright_chromiumdev_profile-IxIcMW",
+      "--remote-debugging-pipe",
+      "--no-startup-window"
+    ]
+  },
+  "experimentalSettings": {
+    "workerShim": false,
+    "imageId": null,
+    "fontconfig": null
+  },
+  "fontPreferences": {
+    "error": "Error: page.goto: Cannot navigate to \"chrome://settings/fonts\": this page is not available in an isolated browser context, and opening it crashes the browser. Use browserType.launchPersistentContext() instead.\nCall log:\n\u001b[2m  - navigating to \"chrome://settings/fonts\", waiting until \"load\"\u001b[22m\n"
+  },
+  "fontProof": [
+    {
+      "probe": "text-typo-control",
+      "fonts": [
+        {
+          "nodeId": 6,
+          "fonts": [
+            {
+              "familyName": "Sentra Typo Control",
+              "postScriptName": "SentraTypoControl",
+              "isCustomFont": true,
+              "glyphCount": 64
+            }
+          ]
+        },
+        {
+          "nodeId": 8,
+          "fonts": [
+            {
+              "familyName": "Arial",
+              "postScriptName": "ArialMT",
+              "isCustomFont": false,
+              "glyphCount": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probe": "text-webfont-1",
+      "fonts": [
+        {
+          "nodeId": 6,
+          "fonts": [
+            {
+              "familyName": "Abel",
+              "postScriptName": "Abel-Regular",
+              "isCustomFont": true,
+              "glyphCount": 64
+            }
+          ]
+        },
+        {
+          "nodeId": 8,
+          "fonts": [
+            {
+              "familyName": "Arial",
+              "postScriptName": "ArialMT",
+              "isCustomFont": false,
+              "glyphCount": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probe": "text-webfont-2",
+      "fonts": [
+        {
+          "nodeId": 6,
+          "fonts": [
+            {
+              "familyName": "Amatic SC",
+              "postScriptName": "AmaticSC-Regular",
+              "isCustomFont": true,
+              "glyphCount": 64
+            }
+          ]
+        },
+        {
+          "nodeId": 8,
+          "fonts": [
+            {
+              "familyName": "Arial",
+              "postScriptName": "ArialMT",
+              "isCustomFont": false,
+              "glyphCount": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probe": "text-webfont-3",
+      "fonts": [
+        {
+          "nodeId": 6,
+          "fonts": [
+            {
+              "familyName": "Anton",
+              "postScriptName": "Anton-Regular",
+              "isCustomFont": true,
+              "glyphCount": 62
+            }
+          ]
+        },
+        {
+          "nodeId": 8,
+          "fonts": [
+            {
+              "familyName": "Arial",
+              "postScriptName": "ArialMT",
+              "isCustomFont": false,
+              "glyphCount": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probe": "text-webfont-4",
+      "fonts": [
+        {
+          "nodeId": 6,
+          "fonts": [
+            {
+              "familyName": "Archivo Black",
+              "postScriptName": "ArchivoBlack-Regular",
+              "isCustomFont": true,
+              "glyphCount": 61
+            }
+          ]
+        },
+        {
+          "nodeId": 8,
+          "fonts": [
+            {
+              "familyName": "Arial",
+              "postScriptName": "ArialMT",
+              "isCustomFont": false,
+              "glyphCount": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probe": "text-webfont-5",
+      "fonts": [
+        {
+          "nodeId": 6,
+          "fonts": [
+            {
+              "familyName": "Bangers",
+              "postScriptName": "Bangers-Regular",
+              "isCustomFont": true,
+              "glyphCount": 64
+            }
+          ]
+        },
+        {
+          "nodeId": 8,
+          "fonts": [
+            {
+              "familyName": "Arial",
+              "postScriptName": "ArialMT",
+              "isCustomFont": false,
+              "glyphCount": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probe": "text-webfont-6",
+      "fonts": [
+        {
+          "nodeId": 6,
+          "fonts": [
+            {
+              "familyName": "Barlow",
+              "postScriptName": "Barlow-Regular",
+              "isCustomFont": true,
+              "glyphCount": 62
+            }
+          ]
+        },
+        {
+          "nodeId": 8,
+          "fonts": [
+            {
+              "familyName": "Arial",
+              "postScriptName": "ArialMT",
+              "isCustomFont": false,
+              "glyphCount": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probe": "text-webfont-7",
+      "fonts": [
+        {
+          "nodeId": 6,
+          "fonts": [
+            {
+              "familyName": "Carlito",
+              "postScriptName": "Carlito-Regular",
+              "isCustomFont": true,
+              "glyphCount": 62
+            }
+          ]
+        },
+        {
+          "nodeId": 8,
+          "fonts": [
+            {
+              "familyName": "Arial",
+              "postScriptName": "ArialMT",
+              "isCustomFont": false,
+              "glyphCount": 15
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "probe": "text-webfont-8",
+      "fonts": [
+        {
+          "nodeId": 6,
+          "fonts": [
+            {
+              "familyName": "Cabin Condensed",
+              "postScriptName": "CabinCondensed-Regular",
+              "isCustomFont": true,
+              "glyphCount": 64
+            }
+          ]
+        },
+        {
+          "nodeId": 8,
+          "fonts": [
+            {
+              "familyName": "Arial",
+              "postScriptName": "ArialMT",
+              "isCustomFont": false,
+              "glyphCount": 15
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "identityPreflight": {
+    "scope": "Identity consistency after target initialization; worker startup identity is not guaranteed",
+    "contract": "identity-basic-v2",
+    "headerPolicy": "Missing header is not a contradiction; profiled runs exactly match per-surface genuine header presence/value",
+    "passed": true,
+    "passedCount": 8,
+    "total": 8,
+    "checks": [
+      {
+        "surface": "page",
+        "passed": true,
+        "mismatches": [],
+        "actual": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Win32",
+          "hints": {
+            "architecture": "x86",
+            "bitness": "64",
+            "brands": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158"
+              }
+            ],
+            "fullVersionList": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24.0.0.0"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158.0.8127.88"
+              }
+            ],
+            "mobile": false,
+            "model": "",
+            "platform": "Windows",
+            "platformVersion": "19.0.0",
+            "wow64": false
+          }
+        }
+      },
+      {
+        "surface": "sameOriginFrame",
+        "passed": true,
+        "mismatches": [],
+        "actual": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Win32",
+          "hints": {
+            "architecture": "x86",
+            "bitness": "64",
+            "brands": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158"
+              }
+            ],
+            "fullVersionList": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24.0.0.0"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158.0.8127.88"
+              }
+            ],
+            "mobile": false,
+            "model": "",
+            "platform": "Windows",
+            "platformVersion": "19.0.0",
+            "wow64": false
+          }
+        }
+      },
+      {
+        "surface": "crossOriginFrame",
+        "passed": true,
+        "mismatches": [],
+        "actual": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Win32",
+          "hints": {
+            "architecture": "x86",
+            "bitness": "64",
+            "brands": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158"
+              }
+            ],
+            "fullVersionList": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24.0.0.0"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158.0.8127.88"
+              }
+            ],
+            "mobile": false,
+            "model": "",
+            "platform": "Windows",
+            "platformVersion": "19.0.0",
+            "wow64": false
+          }
+        }
+      },
+      {
+        "surface": "popup",
+        "passed": true,
+        "mismatches": [],
+        "actual": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Win32",
+          "hints": {
+            "architecture": "x86",
+            "bitness": "64",
+            "brands": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158"
+              }
+            ],
+            "fullVersionList": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24.0.0.0"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158.0.8127.88"
+              }
+            ],
+            "mobile": false,
+            "model": "",
+            "platform": "Windows",
+            "platformVersion": "19.0.0",
+            "wow64": false
+          }
+        }
+      },
+      {
+        "surface": "dedicatedWorker",
+        "passed": true,
+        "mismatches": [],
+        "actual": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Win32",
+          "hints": {
+            "architecture": "x86",
+            "bitness": "64",
+            "brands": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158"
+              }
+            ],
+            "fullVersionList": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24.0.0.0"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158.0.8127.88"
+              }
+            ],
+            "mobile": false,
+            "model": "",
+            "platform": "Windows",
+            "platformVersion": "19.0.0",
+            "wow64": false
+          }
+        }
+      },
+      {
+        "surface": "sharedWorker",
+        "passed": true,
+        "mismatches": [],
+        "actual": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Win32",
+          "hints": {
+            "architecture": "x86",
+            "bitness": "64",
+            "brands": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158"
+              }
+            ],
+            "fullVersionList": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24.0.0.0"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158.0.8127.88"
+              }
+            ],
+            "mobile": false,
+            "model": "",
+            "platform": "Windows",
+            "platformVersion": "19.0.0",
+            "wow64": false
+          }
+        }
+      },
+      {
+        "surface": "serviceWorker",
+        "passed": true,
+        "mismatches": [],
+        "actual": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Win32",
+          "hints": {
+            "architecture": "x86",
+            "bitness": "64",
+            "brands": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158"
+              }
+            ],
+            "fullVersionList": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24.0.0.0"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158.0.8127.88"
+              }
+            ],
+            "mobile": false,
+            "model": "",
+            "platform": "Windows",
+            "platformVersion": "19.0.0",
+            "wow64": false
+          }
+        }
+      },
+      {
+        "surface": "secondContext",
+        "passed": true,
+        "mismatches": [],
+        "actual": {
+          "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+          "platform": "Win32",
+          "hints": {
+            "architecture": "x86",
+            "bitness": "64",
+            "brands": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158"
+              }
+            ],
+            "fullVersionList": [
+              {
+                "brand": "Not.A/Brand",
+                "version": "24.0.0.0"
+              },
+              {
+                "brand": "Chromium",
+                "version": "158.0.8127.88"
+              }
+            ],
+            "mobile": false,
+            "model": "",
+            "platform": "Windows",
+            "platformVersion": "19.0.0",
+            "wow64": false
+          }
+        }
+      }
+    ],
+    "errors": [],
+    "attachedTargets": [],
+    "method": "page-only override control; no JavaScript identity patches"
+  },
+  "identityTargets": [],
+  "id": "repeat-0",
+  "capturedAt": "2026-11-28T19:02:42.153Z",
+  "mode": "real",
+  "hostOs": "windows",
+  "osRelease": "10.0.26100",
+  "architecture": "x64",
+  "chromeVersion": "158.0.8127.88",
+  "chromeMajor": 158,
+  "executable": "D:\\a\\_temp/pinned-chrome/chrome-win64/chrome.exe",
+  "headless": true,
+  "viewport": {
+    "width": 1280,
+    "height": 900
+  },
+  "deviceScaleFactor": 1,
+  "suiteHash": "b7ab1bf9eadf749b0ba2be0beead7a0f1bc88ba7074c3fafb8158f89b3fc14e0",
+  "harnessHash": "d509d43be392b7912a0fddf4b2a3e380280e8b740f8ca33ad49ca68a65dbabf2",
+  "suiteRevision": "66264f543b0373d23be462b4c0b0aee8d5c5babb",
+  "profile": null,
+  "baselineSource": null,
+  "applied": [],
+  "limitations": [],
+  "observations": [
+    {
+      "probe": "text-typo-control",
+      "category": "text",
+      "value": {
+        "width": 220,
+        "height": 160,
+        "lineCount": 5
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 218
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:body",
+          "tag": "body",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 1240,
+            "height": 178
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 220,
+            "height": 160
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.",
+            "width": 858.90625,
+            "height": 30,
+            "font": "32px Probe"
+          }
+        },
+        {
+          "key": "#following",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 180,
+            "width": 1240,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Following block",
+            "width": 109.3828125,
+            "height": 15,
+            "font": "16px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-typo-control.png"
+    },
+    {
+      "probe": "text-webfont-1",
+      "category": "text",
+      "value": {
+        "width": 220,
+        "height": 200,
+        "lineCount": 5
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 258
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:body",
+          "tag": "body",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 1240,
+            "height": 218
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 220,
+            "height": 200
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.",
+            "width": 858.90625,
+            "height": 30,
+            "font": "32px Probe"
+          }
+        },
+        {
+          "key": "#following",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 220,
+            "width": 1240,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Following block",
+            "width": 109.3828125,
+            "height": 15,
+            "font": "16px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-webfont-1.png"
+    },
+    {
+      "probe": "text-webfont-2",
+      "category": "text",
+      "value": {
+        "width": 220,
+        "height": 123,
+        "lineCount": 3
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 181
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:body",
+          "tag": "body",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 1240,
+            "height": 141
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 220,
+            "height": 123
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.",
+            "width": 619.0075073242188,
+            "height": 32,
+            "font": "32px Probe"
+          }
+        },
+        {
+          "key": "#following",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 143,
+            "width": 1240,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Following block",
+            "width": 109.3828125,
+            "height": 15,
+            "font": "16px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-webfont-2.png"
+    },
+    {
+      "probe": "text-webfont-3",
+      "category": "text",
+      "value": {
+        "width": 220,
+        "height": 245,
+        "lineCount": 5
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 303
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:body",
+          "tag": "body",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 1240,
+            "height": 263
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 220,
+            "height": 245
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.",
+            "width": 893,
+            "height": 34,
+            "font": "32px Probe"
+          }
+        },
+        {
+          "key": "#following",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 265,
+            "width": 1240,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Following block",
+            "width": 109.3828125,
+            "height": 15,
+            "font": "16px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-webfont-3.png"
+    },
+    {
+      "probe": "text-webfont-4",
+      "category": "text",
+      "value": {
+        "width": 220,
+        "height": 301,
+        "lineCount": 7
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 359
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:body",
+          "tag": "body",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 1240,
+            "height": 319
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 220,
+            "height": 301
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.",
+            "width": 1233.2156982421875,
+            "height": 29,
+            "font": "32px Probe"
+          }
+        },
+        {
+          "key": "#following",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 321,
+            "width": 1240,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Following block",
+            "width": 109.3828125,
+            "height": 15,
+            "font": "16px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-webfont-4.png"
+    },
+    {
+      "probe": "text-webfont-5",
+      "category": "text",
+      "value": {
+        "width": 220,
+        "height": 170,
+        "lineCount": 5
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 228
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:body",
+          "tag": "body",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 1240,
+            "height": 188
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 220,
+            "height": 170
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.",
+            "width": 816.6393432617188,
+            "height": 27,
+            "font": "32px Probe"
+          }
+        },
+        {
+          "key": "#following",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 190,
+            "width": 1240,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Following block",
+            "width": 109.3828125,
+            "height": 15,
+            "font": "16px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-webfont-5.png"
+    },
+    {
+      "probe": "text-webfont-6",
+      "category": "text",
+      "value": {
+        "width": 220,
+        "height": 190,
+        "lineCount": 5
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 248
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:body",
+          "tag": "body",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 1240,
+            "height": 208
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 220,
+            "height": 190
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.",
+            "width": 947.4237060546875,
+            "height": 29,
+            "font": "32px Probe"
+          }
+        },
+        {
+          "key": "#following",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 210,
+            "width": 1240,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Following block",
+            "width": 109.3828125,
+            "height": 15,
+            "font": "16px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-webfont-6.png"
+    },
+    {
+      "probe": "text-webfont-7",
+      "category": "text",
+      "value": {
+        "width": 220,
+        "height": 195,
+        "lineCount": 5
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 253
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:body",
+          "tag": "body",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 1240,
+            "height": 213
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 220,
+            "height": 195
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.",
+            "width": 917.09375,
+            "height": 28,
+            "font": "32px Probe"
+          }
+        },
+        {
+          "key": "#following",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 215,
+            "width": 1240,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Following block",
+            "width": 109.3828125,
+            "height": 15,
+            "font": "16px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-webfont-7.png"
+    },
+    {
+      "probe": "text-webfont-8",
+      "category": "text",
+      "value": {
+        "width": 220,
+        "height": 195,
+        "lineCount": 5
+      },
+      "boxes": [
+        {
+          "key": "0:html",
+          "tag": "html",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 1280,
+            "height": 253
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "1:head",
+          "tag": "head",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "2:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "3:meta",
+          "tag": "meta",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "4:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "5:style",
+          "tag": "style",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        },
+        {
+          "key": "6:body",
+          "tag": "body",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 1240,
+            "height": 213
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.\nFollowing block",
+            "width": 579.1484375,
+            "height": 14,
+            "font": "16px \"Times New Roman\""
+          }
+        },
+        {
+          "key": "#sample",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 20,
+            "width": 220,
+            "height": 195
+          },
+          "textGeometry": {
+            "text": "AV To Wa ffi 0123456789 The quick brown fox jumps over the lazy dog.",
+            "width": 836.2236328125,
+            "height": 32,
+            "font": "32px Probe"
+          }
+        },
+        {
+          "key": "#following",
+          "tag": "div",
+          "box": {
+            "x": 20,
+            "y": 215,
+            "width": 1240,
+            "height": 18
+          },
+          "textGeometry": {
+            "text": "Following block",
+            "width": 109.3828125,
+            "height": 15,
+            "font": "16px Arial"
+          }
+        },
+        {
+          "key": "9:script",
+          "tag": "script",
+          "box": {
+            "x": 0,
+            "y": 0,
+            "width": 0,
+            "height": 0
+          },
+          "textGeometry": null
+        }
+      ],
+      "screenshot": "screenshots/text-webfont-8.png"
+    }
+  ]
+}

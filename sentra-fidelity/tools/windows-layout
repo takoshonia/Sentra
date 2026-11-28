@@ -1,0 +1,16 @@
+#!/bin/sh
+# Usage: tools/windows-layout URL [output-directory]
+set -eu
+project=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+url=${1:?Usage: tools/windows-layout URL [output-directory]}
+output=${2:-"$project/windows-layout/results/url-$(date +%s)"}
+mkdir -p "$output"
+output=$(CDPATH= cd -- "$output" && pwd)
+docker build --platform linux/amd64 -t sentra-windows-layout:local -f "$project/images/windows-layout/Dockerfile" "$project"
+revision=$(git -C "$project" rev-parse HEAD 2>/dev/null || echo unknown)
+image=$(docker image inspect sentra-windows-layout:local --format '{{.Id}}')
+docker run --rm --platform linux/amd64 --cpus=1 --memory=3g --shm-size=1g \
+  -e "SENTRA_IMAGE_ID=$image" -e "SENTRA_SOURCE_REVISION=$revision" \
+  -v "$output:/results" \
+  -v sentra-windows-layout-font-cache:/work/.cache/windows-layout \
+  "$image" --url "$url" --out /results

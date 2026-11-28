@@ -5,3 +5,5 @@ reports/
 .last-profile
 .last-real
 references/
+
+.cache/

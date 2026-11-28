@@ -2,6 +2,10 @@ name: Sentra fidelity v2 baselines
 on:
   workflow_dispatch:
     inputs:
+      windowsLayoutOnly:
+        type: boolean
+        default: false
+        description: Genuine Windows layout and webfont controls
       fontControlOnly:
         type: boolean
         default: false
@@ -18,6 +22,7 @@ permissions:
   contents: read
 jobs:
   native:
+    if: ${{ !inputs.windowsLayoutOnly }}
     strategy:
       fail-fast: false
       matrix:
@@ -46,4 +51,93 @@ jobs:
         with:
           name: v2-${{ matrix.runner }}
           path: sentra-fidelity/baselines/v2/
+          if-no-files-found: error
+
+  windows-layout:
+    if: ${{ inputs.windowsLayoutOnly }}
+    runs-on: windows-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: sentra-fidelity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: npm ci
+      - run: pip install -r tools/requirements.txt
+      - run: python tools/prepare-probes.py
+      - name: Pin genuine Windows Chrome
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://storage.googleapis.com/chrome-for-testing-public/158.0.8127.88/win64/chrome-win64.zip -OutFile "$env:RUNNER_TEMP/chrome.zip"
+          Expand-Archive "$env:RUNNER_TEMP/chrome.zip" "$env:RUNNER_TEMP/pinned-chrome"
+          "CHROME_PATH=$env:RUNNER_TEMP/pinned-chrome/chrome-win64/chrome.exe" >> $env:GITHUB_ENV
+      - run: npm run typecheck
+      - run: node --import tsx src/windows-layout-suite.ts native
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-layout-native
+          path: |
+            sentra-fidelity/windows-layout/results/
+            sentra-fidelity/windows-layout/probes/metrics-manifest.json
+          if-no-files-found: error
+  windows-layout-linux:
+    if: ${{ inputs.windowsLayoutOnly }}
+    needs: windows-layout
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: sentra-fidelity
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: windows-layout-native
+          path: native-artifact
+      - name: Restore new genuine references and pinned stock Chrome installer
+        run: |
+          mkdir -p windows-layout/results analysis/font-and-capture-experiments/assets
+          cp -R ../native-artifact/results/native windows-layout/results/native
+          curl --fail --location --retry 2 https://dl.google.com/linux/chrome/deb/pool/main/g/google-chrome-stable/google-chrome-stable_158.0.8127.88-1_amd64.deb -o analysis/font-and-capture-experiments/assets/chrome.deb
+          echo 'a656b2db00a8cb7f13a1d754f6aad91f84014906452c6dfb7f3ead93035da03b  analysis/font-and-capture-experiments/assets/chrome.deb' | sha256sum -c -
+      - name: Build layout image and generate exactly the registered OFL probes
+        run: |
+          docker build --platform linux/amd64 -t windows-layout-ci -f images/windows-layout/Dockerfile .
+          docker run --rm --cpus=1 --memory=3g --entrypoint python3 -v "$PWD:/work" windows-layout-ci tools/prepare-probes.py
+      - name: Build the unchanged stock Linux recipe
+        run: docker build --platform linux/amd64 -t windows-layout-stock-ci -f analysis/font-and-capture-experiments/Dockerfile .
+      - name: Capture stock Linux and layout profile sequentially
+        run: |
+          set -eu
+          STOCK_IMAGE=$(docker image inspect windows-layout-stock-ci --format '{{.Id}}')
+          LAYOUT_IMAGE=$(docker image inspect windows-layout-ci --format '{{.Id}}')
+          docker run --rm --cpus=1 --memory=3g --shm-size=1g --entrypoint node -v "$PWD/windows-layout/results:/work/windows-layout/results" -e "SENTRA_IMAGE_ID=$STOCK_IMAGE" -e "SENTRA_SOURCE_REVISION=$GITHUB_SHA" "$STOCK_IMAGE" --import tsx src/windows-layout-suite.ts stock
+          docker run --rm --cpus=1 --memory=3g --shm-size=1g --entrypoint node -v "$PWD/windows-layout/results:/work/windows-layout/results" -e "SENTRA_IMAGE_ID=$LAYOUT_IMAGE" -e "SENTRA_SOURCE_REVISION=$GITHUB_SHA" -e WINDOWS_BASELINE=/work/windows-layout/results/native/full/repeat-0 "$LAYOUT_IMAGE" --import tsx src/windows-layout-suite.ts profile
+      - name: Font unit tests, routing integration, types and final URL command
+        run: |
+          set -eu
+          LAYOUT_IMAGE=$(docker image inspect windows-layout-ci --format '{{.Id}}')
+          docker run --rm --cpus=1 --memory=3g --shm-size=1g --entrypoint sh -v "$PWD/windows-layout/results:/work/windows-layout/results" "$LAYOUT_IMAGE" -c 'python3 -m unittest discover -s tools/tests -v && node --import tsx tools/test-font-routing.ts && npx tsc -p tsconfig.windows-layout.json --noEmit'
+          mkdir -p windows-layout/results/url-command
+          docker run --rm --cpus=1 --memory=3g --shm-size=1g -v "$PWD/windows-layout/results/url-command:/results" -e "SENTRA_IMAGE_ID=$LAYOUT_IMAGE" -e "SENTRA_SOURCE_REVISION=$GITHUB_SHA" "$LAYOUT_IMAGE" --url https://example.com --out /results
+      - name: Score layout/text only and archive every remaining miss
+        run: |
+          set -eu
+          mkdir -p windows-layout/evidence
+          docker run --rm --cpus=1 --memory=3g --entrypoint node -v "$PWD/windows-layout/results:/work/windows-layout/results" windows-layout-ci --import tsx src/windows-layout-report.ts
+          docker run --rm --cpus=1 --memory=3g --entrypoint python3 -v "$PWD/windows-layout/results:/work/windows-layout/results" -v "$PWD/windows-layout/evidence:/work/windows-layout/evidence" -e "SENTRA_NATIVE_WORKFLOW=https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" windows-layout-ci tools/archive-layout-evidence.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-layout-validation
+          path: |
+            sentra-fidelity/windows-layout/results/
+            sentra-fidelity/windows-layout/evidence/
           if-no-files-found: error

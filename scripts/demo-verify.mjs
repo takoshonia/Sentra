@@ -51,7 +51,7 @@ async function ensureDaemon() {
   if (await health()) return;
   const started = spawnSync(
     process.execPath,
-    ["--import", "tsx", join(ROOT, "apps", "runner", "src", "cli.ts"), "daemon", "start"],
+    ["--import", import.meta.resolve("tsx"), join(ROOT, "apps", "runner", "src", "cli.ts"), "daemon", "start"],
     { cwd: ROOT, env: { ...process.env, SENTRA_RUNNER_PORT: String(DAEMON_PORT), PORT: String(DAEMON_PORT) }, encoding: "utf8" },
   );
   if (started.status !== 0 || !(await health())) {
@@ -281,7 +281,9 @@ async function runPipeline({ label, diffFile }) {
     const eligibility = baseline.results[0]?.eligibility;
     if (eligibility?.eligible !== true) throw new StepError("bug-ineligible", `baseline check: ${eligibility?.reason ?? "no result"}`);
     const worktree = await call("worktree create", { runId, bugId });
-    const applied = spawnSync("git", ["apply", join(ASSETS_DIR, diffFile)], { cwd: worktree.worktreePath, encoding: "utf8" });
+    // Windows checkouts may be CRLF (core.autocrlf) in the patch and in the worktree: feed the patch as LF on stdin and ignore whitespace differences.
+    const patch = readFileSync(join(ASSETS_DIR, diffFile), "utf8").replace(/\r\n/g, "\n");
+    const applied = spawnSync("git", ["apply", "--ignore-whitespace", "-"], { cwd: worktree.worktreePath, input: patch, encoding: "utf8" });
     if (applied.status !== 0) throw new StepError("patch-apply-failed", `git apply ${diffFile}: ${applied.stderr}`);
     await call("fix record", { runId, bugId, outcome: "patch-ready", worktreePath: worktree.worktreePath });
     log(`patch ${diffFile} applied in ${worktree.worktreePath}`);

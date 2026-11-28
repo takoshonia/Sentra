@@ -1,6 +1,7 @@
 import { join } from "node:path";
 import { FixRecordSchema } from "@sentra/contracts";
 import { loadSummary } from "../counting/load-summary";
+import { samePath } from "../instances/fs-paths";
 import { findWorktreeEntry } from "../instances/worktree";
 import { writeJsonAtomic } from "../run/run-folder";
 import type { RunManager } from "../run/run-manager";
@@ -38,6 +39,7 @@ export function createFixRecordHandler(runs: FixRecordRuns): CommandHandler<"fix
     if (!summary.confirmed.some((bug) => bug.bugId === bugId)) {
       return fail({ code: "unknown-bug", message: `${bugId} is not a confirmed bug in triage.json` });
     }
+    let recordedWorktreePath = worktreePath;
     if (outcome === "patch-ready") {
       if (worktreePath === undefined) {
         return fail({ code: "invalid-request", message: "patch-ready needs worktreePath (the path `worktree create` returned for this bug)" });
@@ -50,16 +52,17 @@ export function createFixRecordHandler(runs: FixRecordRuns): CommandHandler<"fix
       if (entry === undefined) {
         return fail({ code: "worktree-not-created", message: `${bugId} has no fix worktree; run \`worktree create\` first` });
       }
-      if (entry.path !== worktreePath) {
+      if (!samePath({ left: entry.path, right: worktreePath })) {
         return fail({ code: "worktree-mismatch", message: `worktreePath is not the runner's worktree for ${bugId} (${entry.path})` });
       }
+      recordedWorktreePath = entry.path; // store the runner's own spelling, not the caller's (slashes/case differ on Windows)
     } else if (worktreePath !== undefined) {
       return fail({ code: "invalid-request", message: "no-root-cause takes no worktreePath" });
     }
     const record = FixRecordSchema.safeParse({
       bugId,
       outcome,
-      ...(worktreePath === undefined ? {} : { worktreePath }),
+      ...(recordedWorktreePath === undefined ? {} : { worktreePath: recordedWorktreePath }),
       ...(reason === undefined ? {} : { reason }),
       recordedAt: new Date().toISOString(),
     });

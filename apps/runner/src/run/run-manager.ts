@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { appendFileSync, existsSync } from "node:fs";
 import { RunConfigSchema, RunRecordSchema } from "@sentra/contracts";
 import type {
@@ -19,6 +18,7 @@ import type {
 import type { BrowserPool, PoolHooks } from "../browser/pool";
 import type { ExecutionSession } from "../browser/execution-session";
 import type { SessionHooks, SessionManager } from "../browser/session-manager";
+import { samePath } from "../instances/fs-paths";
 import { findFreePort, probeApp, startCommandProcess, substitutePort, waitForApp } from "./app-health";
 import { runCalibration } from "./calibration";
 import {
@@ -38,8 +38,8 @@ import { failure, success } from "./outcome";
 import type { Failure, Outcome } from "./outcome";
 import { REPO_RUN_IN_PROGRESS_MESSAGE, resolveRunProfiles, usesPortPlaceholder, validateInitRequest } from "./preflight";
 import type { ProfileEntry, ProfilesDocument, RunInitRequest, ValidatedInit } from "./preflight";
-import { descendantsOf, parseProcessTable, readProcessIdentity } from "./process-identity";
-import type { ProcessRow } from "./process-identity";
+import { ownedGroupId } from "./platform";
+import { descendantsOf, readProcessIdentity, readProcessTableSync } from "./process-identity";
 import { recoverRepo } from "./recovery";
 import { ensureSentraExcluded, readGitStatus, readHeadSha, resolveRepo } from "./repo";
 import { cleanupOwnedResources, engineProcessId, ResourceJournal, stopJournaledProcess, systemProcessControl } from "./resources";
@@ -237,7 +237,7 @@ export class RunManager implements SessionRunAccess {
       }
       // Playwright exposes no browser PID, so the engine is found as the browser-family child of this runner.
       try {
-        const rows = descendantsOf({ rows: syncProcessRows(), rootPid: process.pid }).filter((row) => row.parentPid === process.pid && BROWSER_COMMAND.test(row.command));
+        const rows = descendantsOf({ rows: readProcessTableSync(), rootPid: process.pid }).filter((row) => row.parentPid === process.pid && BROWSER_COMMAND.test(row.command));
         for (const row of rows) {
           const identity = readProcessIdentity({ pid: row.pid });
           if (identity === null) {
@@ -245,7 +245,7 @@ export class RunManager implements SessionRunAccess {
           }
           const id = engineProcessId({ engine, pid: row.pid });
           active.journal.addProcess({
-            process: { id, pid: row.pid, processGroupId: identity.processGroupId, startedAt: identity.startedAt, kind: "engine", command: row.command.slice(0, 500) },
+            process: { id, pid: row.pid, processGroupId: ownedGroupId({ pid: row.pid, processGroupId: identity.processGroupId }), startedAt: identity.startedAt, kind: "engine", command: row.command.slice(0, 500) },
           });
           active.engineProcessIds.push(id);
         }
@@ -321,7 +321,7 @@ export class RunManager implements SessionRunAccess {
       return failure({ code: "not-a-git-repo", message: resolved.reason });
     }
     if (this.active !== null || this.starting) {
-      const sameRepo = this.active?.paths.repoPath === resolved.repoPath;
+      const sameRepo = this.active !== null && samePath({ left: this.active.paths.repoPath, right: resolved.repoPath });
       return failure({
         code: "run-in-progress",
         message: sameRepo ? REPO_RUN_IN_PROGRESS_MESSAGE : `this runner already executes run ${this.active?.runId ?? "(starting)"}; one active run per runner`,
@@ -1015,13 +1015,6 @@ export class RunManager implements SessionRunAccess {
     writeJsonAtomic({ path: paths.runJson, value: next });
     return next;
   }
-}
-
-/** Synchronous process table for pool hooks, which cannot await. */
-function syncProcessRows(): ProcessRow[] {
-  return parseProcessTable(
-    execFileSync("ps", ["-axo", "pid=,ppid=,pgid=,rss=,time=,command="], { encoding: "utf8", env: { ...process.env, LC_ALL: "C" }, maxBuffer: 32 * 1024 * 1024 }),
-  );
 }
 
 function isFailure(value: ActiveRun | Failure): value is Failure {

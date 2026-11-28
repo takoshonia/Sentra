@@ -1,6 +1,7 @@
-import { existsSync, lstatSync, mkdirSync, readdirSync, readlinkSync, realpathSync, symlinkSync } from "node:fs";
-import { dirname, join, relative, resolve, sep } from "node:path";
+import { existsSync, lstatSync, mkdirSync, readdirSync, readlinkSync } from "node:fs";
+import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import type { RunResources } from "@sentra/contracts";
+import { canonicalPathSync, createFsLinkSync, isPathInside, normalizeFsPath, toPortablePath } from "./fs-paths";
 import { runGit } from "./git-exec";
 
 type WorktreeEntry = RunResources["worktrees"][number];
@@ -17,8 +18,7 @@ const LOCKFILE_NAMES: readonly string[] = ["package-lock.json", "npm-shrinkwrap.
 const WRITABLE_CACHE_ENTRIES: readonly string[] = [".vite", ".vite-temp", ".cache", ".tmp"];
 
 function isInside({ parent, child }: { parent: string; child: string }): boolean {
-  const rel = relative(parent, child);
-  return rel !== "" && !rel.startsWith("..") && !rel.startsWith(sep);
+  return isPathInside({ parent, child });
 }
 
 interface PackageDirs {
@@ -37,6 +37,7 @@ async function listPackageDirs({ repoPath, commitSha }: { repoPath: string; comm
   for (const path of listed.stdout.split("\0")) {
     if (path === "package.json" || path.endsWith("/package.json")) {
       const dir = path === "package.json" ? "" : path.slice(0, -"/package.json".length);
+      // `dir` is a git path (always "/"), not an OS path.
       if (dir.split("/").includes("node_modules")) {
         continue;
       }
@@ -81,8 +82,8 @@ function workspaceTarget({ context, entryPath }: { context: LinkContext; entryPa
     if (!lstatSync(entryPath).isSymbolicLink()) {
       return null;
     }
-    const real = realpathSync(entryPath);
-    const repoReal = realpathSync(context.repoPath);
+    const real = canonicalPathSync({ path: entryPath });
+    const repoReal = canonicalPathSync({ path: context.repoPath });
     if (!isInside({ parent: repoReal, child: real }) || relative(repoReal, real).split(sep).includes("node_modules")) {
       return null;
     }
@@ -108,15 +109,15 @@ function linkEntry({
 }): void {
   const sourcePath = join(sourceDir, name);
   const targetPath = join(targetDir, name);
-  const logicalName = join(logicalDir, name);
+  const logicalName = posix.join(logicalDir, name);
   const workspace = workspaceTarget({ context, entryPath: sourcePath });
   if (workspace !== null) {
     // A workspace package must resolve to the worktree's own copy, never to the developer's (possibly dirty) one.
     const inWorktree = join(context.worktreePath, workspace);
     if (existsSync(inWorktree)) {
       const target = relative(dirname(targetPath), inWorktree);
-      symlinkSync(target, targetPath);
-      recordLink({ context, name: logicalName, target, kind: "workspace-package" });
+      createFsLinkSync({ target, linkPath: targetPath });
+      recordLink({ context, name: logicalName, target: toPortablePath({ path: target }), kind: "workspace-package" });
     }
     return;
   }
@@ -130,8 +131,8 @@ function linkEntry({
       return;
     }
   }
-  const target = realpathSync(sourcePath);
-  symlinkSync(target, targetPath);
+  const target = canonicalPathSync({ path: sourcePath });
+  createFsLinkSync({ target, linkPath: targetPath });
   recordLink({ context, name: logicalName, target, kind: "root-entry" });
 }
 
@@ -142,14 +143,14 @@ function linkEntry({
  */
 function linkBinDirectory({ context, sourceDir, targetDir, logicalDir }: { context: LinkContext; sourceDir: string; targetDir: string; logicalDir: string }): void {
   mkdirSync(targetDir, { recursive: true });
-  const repoReal = realpathSync(context.repoPath);
+  const repoReal = canonicalPathSync({ path: context.repoPath });
   for (const name of readdirSync(sourceDir)) {
     const sourcePath = join(sourceDir, name);
     const targetPath = join(targetDir, name);
-    const logicalName = join(logicalDir, name);
+    const logicalName = posix.join(logicalDir, name);
     let real: string;
     try {
-      real = realpathSync(sourcePath);
+      real = canonicalPathSync({ path: sourcePath });
     } catch {
       continue; // dangling executable link
     }
@@ -158,12 +159,12 @@ function linkBinDirectory({ context, sourceDir, targetDir, logicalDir }: { conte
       const inWorktree = join(context.worktreePath, sourceRelative);
       if (existsSync(inWorktree)) {
         const target = relative(dirname(targetPath), inWorktree);
-        symlinkSync(target, targetPath);
-        recordLink({ context, name: logicalName, target, kind: "workspace-package" });
+        createFsLinkSync({ target, linkPath: targetPath });
+        recordLink({ context, name: logicalName, target: toPortablePath({ path: target }), kind: "workspace-package" });
       }
       continue;
     }
-    symlinkSync(real, targetPath);
+    createFsLinkSync({ target: real, linkPath: targetPath });
     recordLink({ context, name: logicalName, target: real, kind: "root-entry" });
   }
 }
@@ -198,7 +199,7 @@ export async function linkDependencies({
     const sourceDir = join(repoPath, dir, "node_modules");
     const targetDir = join(worktreePath, dir, "node_modules");
     if (existsSync(targetDir)) {
-      return { status: "incompatible", links: context.links, reason: `${join(dir, "node_modules")} is already tracked in the checkout` };
+      return { status: "incompatible", links: context.links, reason: `${posix.join(dir, "node_modules")} is already tracked in the checkout` };
     }
     mkdirSync(targetDir, { recursive: true });
     for (const name of readdirSync(sourceDir)) {
@@ -206,10 +207,10 @@ export async function linkDependencies({
         continue;
       }
       if (name === ".bin") {
-        linkBinDirectory({ context, sourceDir: join(sourceDir, name), targetDir: join(targetDir, name), logicalDir: join(dir, "node_modules", name) });
+        linkBinDirectory({ context, sourceDir: join(sourceDir, name), targetDir: join(targetDir, name), logicalDir: posix.join(dir, "node_modules", name) });
         continue;
       }
-      linkEntry({ context, sourceDir, targetDir, name, logicalDir: join(dir, "node_modules") });
+      linkEntry({ context, sourceDir, targetDir, name, logicalDir: posix.join(dir, "node_modules") });
     }
   }
   return { status: "linked", links: context.links };
@@ -218,7 +219,8 @@ export async function linkDependencies({
 /** Test/diagnostic helper: where a link in the worktree points (absolute), or null when it is not a symlink. */
 export function readLinkTarget({ linkPath }: { linkPath: string }): string | null {
   try {
-    return resolve(dirname(linkPath), readlinkSync(linkPath));
+    // Windows junctions read back as absolute (possibly `\\?\`-prefixed) paths; relative links resolve against the link.
+    return normalizeFsPath({ path: resolve(dirname(linkPath), readlinkSync(linkPath)) });
   } catch {
     return null;
   }

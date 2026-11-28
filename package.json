@@ -12,7 +12,7 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "dev:api": "npm run dev -w @sentra/api",
     "start": "node scripts/start.mjs",
-    "test": "npx tsx apps/runner/src/cli.ts test demo/tests/*.json --app http://127.0.0.1:${DEMO_APP_PORT:-5190} --repo .demo/app",
+    "test": "node scripts/test.mjs",
     "demo:verify": "node scripts/demo-verify.mjs",
     "postinstall": "npm run install:browsers -w @sentra/runner"
   },

@@ -114,7 +114,24 @@ export function writeJsonAtomic({ path, value }: { path: string; value: unknown 
   mkdirSync(dirname(path), { recursive: true });
   const temporary = `${path}.${process.pid}.tmp`;
   writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, "utf8");
-  renameSync(temporary, path);
+  renameWithRetry({ from: temporary, to: path });
+}
+
+/** Windows refuses to replace a file another process (indexer, antivirus, a reader) has open for a moment: retry briefly. */
+function renameWithRetry({ from, to }: { from: string; to: string }): void {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      renameSync(from, to);
+      return;
+    } catch (error) {
+      const code = typeof error === "object" && error !== null && "code" in error ? error.code : null;
+      const transient = code === "EPERM" || code === "EBUSY" || code === "EACCES";
+      if (process.platform !== "win32" || !transient || attempt >= 10) {
+        throw error;
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 25 * (attempt + 1));
+    }
+  }
 }
 
 export function readJsonFile({ path }: { path: string }): unknown {

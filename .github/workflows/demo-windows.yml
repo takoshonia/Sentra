@@ -1,0 +1,210 @@
+name: Demo (Windows + Linux)
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'scripts/**'
+      - 'demo/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/demo-windows.yml'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'packages/**'
+      - 'scripts/**'
+      - 'demo/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/demo-windows.yml'
+permissions:
+  contents: read
+jobs:
+  demo:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-latest
+            os: windows
+          - runner: ubuntu-latest
+            os: linux
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: package-lock.json
+      # postinstall downloads Chromium for Playwright.
+      - run: npm ci
+      # Linux also needs the system libraries Chromium links against.
+      - name: Install Chromium system libraries
+        if: matrix.os == 'linux'
+        working-directory: apps/runner
+        run: npx playwright install --with-deps chromium
+      - run: npm run typecheck
+      # The stack is started by `npm start` itself, spawned from Node. On Windows that is cmd.exe /c npm start
+      # (npm is a .cmd shim), the same path a user takes from PowerShell or cmd, not a bash-only background job.
+      # `shell: node {0}` keeps this step identical on both OSes. The launcher detaches so the stack outlives the step.
+      - name: Start stack (npm start)
+        shell: node {0}
+        run: |
+          const { spawn } = require('node:child_process');
+          const fs = require('node:fs');
+          fs.mkdirSync('ci-logs', { recursive: true });
+          const log = fs.openSync('ci-logs/start.log', 'a');
+          const child = spawn('npm', ['start'], {
+            shell: process.platform === 'win32',
+            detached: true,
+            windowsHide: true,
+            stdio: ['ignore', log, log],
+          });
+          fs.writeFileSync('ci-logs/start.pid', String(child.pid));
+          child.unref();
+          console.log('launched npm start, pid ' + child.pid);
+      - name: Wait for health
+        shell: node {0}
+        run: |
+          const fs = require('node:fs');
+          const TIMEOUT_MS = 240000;
+          const launcherPid = Number(fs.readFileSync('ci-logs/start.pid', 'utf8'));
+          const checks = [
+            { name: 'demo app', url: 'http://127.0.0.1:5190/__identity', ok: async (res) => (await res.json()).fixture === 'sentra-verification-app' },
+            { name: 'runner', url: 'http://127.0.0.1:5182/health' },
+            { name: 'API', url: 'http://localhost:5181/health' },
+            { name: 'dashboard', url: 'http://localhost:5180/' },
+          ];
+          const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+          function launcherAlive() {
+            try { process.kill(launcherPid, 0); return true; } catch { return false; }
+          }
+          function fail(message) {
+            console.error(message);
+            const lines = fs.readFileSync('ci-logs/start.log', 'utf8').split(/\r?\n/);
+            console.error('--- start.log (last 80 lines) ---\n' + lines.slice(-80).join('\n'));
+            process.exit(1);
+          }
+          async function waitFor(check) {
+            const deadline = Date.now() + TIMEOUT_MS;
+            while (Date.now() < deadline) {
+              try {
+                const res = await fetch(check.url, { signal: AbortSignal.timeout(2000) });
+                if (res.ok && (check.ok === undefined || (await check.ok(res)))) {
+                  console.log('healthy: ' + check.name + ' ' + check.url);
+                  return;
+                }
+              } catch {}
+              if (!launcherAlive()) fail('npm start exited before ' + check.name + ' was healthy');
+              await sleep(1000);
+            }
+            fail(check.name + ' not healthy at ' + check.url + ' within ' + TIMEOUT_MS / 1000 + 's');
+          }
+          (async () => {
+            for (const check of checks) await waitFor(check);
+          })();
+      # bash only to tee the output into a file; the command itself is plain `node scripts/test.mjs`.
+      - name: Run demo tests (npm test)
+        shell: bash
+        run: npm test 2>&1 | tee ci-logs/test.log
+      - name: Assert 9 executions, FN-CPN-DB the only FAIL
+        shell: node {0}
+        run: |
+          const fs = require('node:fs');
+          const path = require('node:path');
+          const EXPECTED_TOTALS = 'Scenario executions: 9 planned, 9 run, 8 passed, 1 failed';
+          const EXPECTED_FAIL = 'FN-CPN-DB';
+          const runsDir = path.join('.demo', 'app', '.sentra', 'runs');
+          const output = fs.readFileSync('ci-logs/test.log', 'utf8');
+          if (!output.includes(EXPECTED_TOTALS)) {
+            console.error('missing totals line: ' + EXPECTED_TOTALS);
+            process.exit(1);
+          }
+          // The run this output belongs to comes from its own "Report: .../reports/<runId>/report.html" line; newest run folder is the fallback.
+          const reportMatch = output.match(/reports[\\/]([^\\/\r\n]+)[\\/]report\.html/);
+          const newestRun = fs.readdirSync(runsDir)
+            .map((name) => ({ name, time: fs.statSync(path.join(runsDir, name)).mtimeMs }))
+            .sort((a, b) => b.time - a.time)[0];
+          const runId = reportMatch ? reportMatch[1] : newestRun && newestRun.name;
+          if (!runId || !fs.existsSync(path.join(runsDir, runId))) {
+            console.error('run folder not found for ' + runId);
+            process.exit(1);
+          }
+          const runDir = path.join(runsDir, runId);
+          const rows = [];
+          for (const agent of fs.readdirSync(runDir)) {
+            const findings = path.join(runDir, agent, 'findings.md');
+            if (!fs.existsSync(findings)) continue;
+            for (const line of fs.readFileSync(findings, 'utf8').split(/\r?\n/)) {
+              const cells = line.split('|').map((cell) => cell.trim());
+              if (cells.length < 4 || !/^[A-Z]{2,3}-[A-Z0-9-]+$/.test(cells[1])) continue;
+              rows.push({ id: cells[1], status: cells[2], agent });
+            }
+          }
+          const fnRows = rows.filter((row) => row.agent === 'FN');
+          if (fnRows.length === 0) {
+            console.error('no FN/findings.md rows in ' + runDir);
+            process.exit(1);
+          }
+          const failed = rows.filter((row) => row.status === 'FAIL').map((row) => row.id);
+          console.log('run ' + runId + ': ' + rows.length + ' rows, FAIL = [' + failed.join(', ') + ']');
+          if (failed.length !== 1 || failed[0] !== EXPECTED_FAIL) {
+            console.error('expected ' + EXPECTED_FAIL + ' as the only FAIL row');
+            process.exit(1);
+          }
+      - name: Verify good and regression patches (npm run demo:verify)
+        shell: bash
+        run: npm run demo:verify 2>&1 | tee ci-logs/demo-verify.log
+      # Windows: taskkill /T /F kills the cmd.exe -> npm -> start.mjs -> services tree. POSIX: SIGINT to the process group,
+      # which start.mjs handles by stopping its services; SIGKILL after a grace period. Then prove the ports are free.
+      - name: Stop stack
+        if: always()
+        shell: node {0}
+        run: |
+          const { spawnSync } = require('node:child_process');
+          const fs = require('node:fs');
+          const net = require('node:net');
+          const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+          const isWindows = process.platform === 'win32';
+          function listening(port) {
+            return new Promise((resolve) => {
+              const socket = net.connect({ port, host: '127.0.0.1' });
+              socket.setTimeout(1000);
+              socket.once('connect', () => { socket.destroy(); resolve(true); });
+              socket.once('timeout', () => { socket.destroy(); resolve(false); });
+              socket.once('error', () => resolve(false));
+            });
+          }
+          (async () => {
+            if (!fs.existsSync('ci-logs/start.pid')) return;
+            const pid = Number(fs.readFileSync('ci-logs/start.pid', 'utf8'));
+            if (isWindows) {
+              spawnSync('taskkill', ['/T', '/F', '/PID', String(pid)], { stdio: 'inherit', windowsHide: true });
+            } else {
+              try { process.kill(-pid, 'SIGINT'); } catch {}
+              await sleep(8000);
+              try { process.kill(-pid, 'SIGKILL'); } catch {}
+            }
+            await sleep(3000);
+            const stillUp = [];
+            for (const port of [5180, 5181, 5182, 5190]) if (await listening(port)) stillUp.push(port);
+            if (stillUp.length > 0) {
+              console.error('ports still listening after stop: ' + stillUp.join(', '));
+              process.exit(1);
+            }
+            console.log('stack stopped, ports 5180 5181 5182 5190 are free');
+          })();
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: demo-${{ matrix.os }}
+          path: |
+            .demo/app/.sentra/reports/
+            .demo/app/.sentra/runs/
+            ci-logs/
+          include-hidden-files: true
+          if-no-files-found: warn

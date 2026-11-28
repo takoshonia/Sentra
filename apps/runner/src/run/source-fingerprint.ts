@@ -19,6 +19,7 @@ export interface ComputeFingerprintResult {
   manifest: SourceManifest;
 }
 
+/** `path` is a git path (always "/"-separated), never an OS path. */
 export function isExcludedPath({ path, exclusions }: { path: string; exclusions: readonly string[] }): boolean {
   return path.split("/").some((segment) => exclusions.includes(segment));
 }

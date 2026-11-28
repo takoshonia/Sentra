@@ -1,5 +1,6 @@
 import { execFile, execFileSync } from "node:child_process";
 import { promisify } from "node:util";
+import { IS_WINDOWS, parseWindowsProcessTable, readWindowsStartedAt, runPowerShell, runPowerShellSync, WINDOWS_PROCESS_TABLE_SCRIPT } from "./platform";
 
 const execFileAsync = promisify(execFile);
 const PS_ENV = { ...process.env, LC_ALL: "C", LANG: "C" };
@@ -7,15 +8,17 @@ const PS_ENV = { ...process.env, LC_ALL: "C", LANG: "C" };
 /** Who a process is: PID plus start time. A PID alone is never identity, PIDs are reused. */
 export interface ProcessIdentity {
   pid: number;
-  /** ISO time from `ps lstart`, second resolution. */
+  /** ISO time from `ps lstart` (second resolution) on POSIX, from `Win32_Process.CreationDate` (millisecond) on Windows. */
   startedAt: string;
+  /** Null on Windows, which has no POSIX process groups. */
   processGroupId: number | null;
 }
 
 export interface ProcessRow {
   pid: number;
   parentPid: number;
-  processGroupId: number;
+  /** Null on Windows, which has no POSIX process groups. */
+  processGroupId: number | null;
   rssKiB: number;
   cpuSeconds: number;
   command: string;
@@ -28,6 +31,10 @@ function parseStartTime(raw: string): string | null {
 
 /** `ps lstart` looks like "Sat Nov 28 17:56:56 2026" (C locale). Null when the process does not exist. */
 export function readProcessIdentity({ pid }: { pid: number }): ProcessIdentity | null {
+  if (IS_WINDOWS) {
+    const startedAt = readWindowsStartedAt({ pid });
+    return startedAt === null ? null : { pid, startedAt, processGroupId: null };
+  }
   try {
     const output = execFileSync("ps", ["-o", "lstart=,pgid=", "-p", String(pid)], {
       encoding: "utf8",
@@ -76,13 +83,30 @@ export function parseProcessTable(output: string): ProcessRow[] {
   return rows;
 }
 
+function fromWindowsRows(output: string): ProcessRow[] {
+  return parseWindowsProcessTable(output).map((row) => ({ ...row, processGroupId: null }));
+}
+
 export async function readProcessTable(): Promise<ProcessRow[]> {
+  if (IS_WINDOWS) {
+    return fromWindowsRows(await runPowerShell({ script: WINDOWS_PROCESS_TABLE_SCRIPT }));
+  }
   const { stdout } = await execFileAsync("ps", ["-axo", "pid=,ppid=,pgid=,rss=,time=,command="], {
     encoding: "utf8",
     env: PS_ENV,
     maxBuffer: 32 * 1024 * 1024,
   });
   return parseProcessTable(stdout);
+}
+
+/** Synchronous process table for callers that cannot await (pool hooks, process-tree liveness). */
+export function readProcessTableSync(): ProcessRow[] {
+  if (IS_WINDOWS) {
+    return fromWindowsRows(runPowerShellSync({ script: WINDOWS_PROCESS_TABLE_SCRIPT }));
+  }
+  return parseProcessTable(
+    execFileSync("ps", ["-axo", "pid=,ppid=,pgid=,rss=,time=,command="], { encoding: "utf8", env: { ...process.env, LC_ALL: "C" }, maxBuffer: 32 * 1024 * 1024 }),
+  );
 }
 
 /** Every descendant of `rootPid` (excluding the root). */

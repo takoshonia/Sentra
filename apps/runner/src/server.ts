@@ -13,6 +13,7 @@ import type { CommandRegistry } from "./commands/registry";
 import { createCommandRegistry } from "./commands/registry";
 import type { DaemonControl } from "./commands/daemon";
 import { StepExecutor } from "./browser/execute-step";
+import { shutdownSignals } from "./run/platform";
 import { RunManager } from "./run/run-manager";
 import { appendConditionEvents } from "./run/step-log";
 
@@ -184,7 +185,7 @@ async function main(): Promise<void> {
   const port = Number(process.env.PORT ?? DEFAULT_RUNNER_PORT);
   const running = await startRunnerServer({ port });
   console.log(`runner listening on http://${LOOPBACK_HOST}:${running.port} (pid ${running.pid})`);
-  for (const signal of ["SIGINT", "SIGTERM"] as const) {
+  for (const signal of shutdownSignals()) {
     process.once(signal, () => void running.shutdown());
   }
   await running.closed;

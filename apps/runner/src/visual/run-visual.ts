@@ -357,7 +357,7 @@ export function existingRows({ findingsPath }: { findingsPath: string }): Map<st
   if (marker < 0) {
     return rows;
   }
-  for (const line of text.slice(marker + "## Results".length).split("\n")) {
+  for (const line of text.slice(marker + "## Results".length).split(/\r?\n/)) {
     if (line.startsWith("## ")) {
       break;
     }

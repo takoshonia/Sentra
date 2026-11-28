@@ -4,6 +4,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { ScenarioActionSchema } from "@sentra/contracts";
 import type { ScenarioAction } from "@sentra/contracts";
 import type { StepExecution } from "../browser/execute-step";
+import { IS_WINDOWS } from "../run/platform";
 import { readProcessIdentity } from "../run/process-identity";
 import type { ResourceJournal } from "../run/resources";
 import { redactText } from "../browser/redact";
@@ -125,6 +126,8 @@ export async function runReproChild(params: RunReproChildParams): Promise<ReproC
     env: {
       SENTRA_REPRO_MODULE_URL: pathToFileURL(modulePath).href,
       SENTRA_REPRO_LIFETIME_MS: String(timeoutMs + CHILD_WATCHDOG_GRACE_MS),
+      // Windows system DLLs (Winsock, crypto providers) fail to initialise in a process without SystemRoot.
+      ...(IS_WINDOWS && process.env.SystemRoot !== undefined ? { SystemRoot: process.env.SystemRoot } : {}),
     },
     stdio: ["ignore", "pipe", "pipe", "ipc"],
   });

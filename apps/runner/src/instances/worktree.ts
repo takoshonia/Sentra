@@ -1,11 +1,12 @@
 import { existsSync, mkdirSync, rmSync } from "node:fs";
-import { join, relative, resolve, sep } from "node:path";
+import { join, resolve } from "node:path";
 import type { RunResources } from "@sentra/contracts";
 import { sentraTreeWorktreeRemover } from "../run/resources";
 import type { ResourceJournal } from "../run/resources";
 import { isSafeRunName } from "../run/run-folder";
 import { linkDependencies } from "./dependency-links";
 import type { DependencyLinkOutcome } from "./dependency-links";
+import { isPathInside, removeFsLinkSync, samePath } from "./fs-paths";
 import { runGit } from "./git-exec";
 
 type WorktreeEntry = RunResources["worktrees"][number];
@@ -52,8 +53,7 @@ function serialized<Result>({ task }: { task: () => Promise<Result> }): Promise<
 }
 
 function isInsideWorktreesRoot({ repoPath, runId, path }: { repoPath: string; runId: string; path: string }): boolean {
-  const rel = relative(resolve(worktreesRootOf({ repoPath, runId })), resolve(path));
-  return rel !== "" && !rel.startsWith("..") && !rel.startsWith(sep);
+  return isPathInside({ parent: resolve(worktreesRootOf({ repoPath, runId })), child: resolve(path) });
 }
 
 /**
@@ -70,7 +70,7 @@ async function createWorktreeNow({ journal, repoPath, runId, name, kind, bugId, 
     return { ok: false, code: "invalid-name", reason: `worktree name ${JSON.stringify(name)} is not a safe folder name` };
   }
   const path = worktreePathFor({ repoPath, runId, name });
-  if (existsSync(path) || journal.snapshot().worktrees.some((entry) => entry.path === path)) {
+  if (existsSync(path) || journal.snapshot().worktrees.some((entry) => samePath({ left: entry.path, right: path }))) {
     return { ok: false, code: "worktree-exists", reason: `${path} already exists; refusing to reuse or overwrite it` };
   }
   const commit = await runGit({ cwd: repoPath, args: ["rev-parse", "--verify", "--quiet", `${commitSha}^{commit}`] });
@@ -124,7 +124,7 @@ export function removeDisposableWorktree({
 }): Promise<RemoveWorktreeResult> {
   return serialized({
     task: async (): Promise<RemoveWorktreeResult> => {
-      const entry = journal.snapshot().worktrees.find((candidate) => candidate.path === path);
+      const entry = journal.snapshot().worktrees.find((candidate) => samePath({ left: candidate.path, right: path }));
       if (entry === undefined) {
         return existsSync(path) ? { removed: false, reason: `${path} is not journaled as run-owned; not deleting` } : { removed: true };
       }
@@ -133,6 +133,12 @@ export function removeDisposableWorktree({
       }
       if (!isInsideWorktreesRoot({ repoPath, runId, path })) {
         return { removed: false, reason: `${path} is outside ${worktreesRootOf({ repoPath, runId })}; not deleting` };
+      }
+      if (process.platform === "win32") {
+        // Git for Windows may follow directory junctions when deleting; unlink ours first so the developer's node_modules is never reached.
+        for (const link of entry.dependencyLinks) {
+          removeFsLinkSync({ linkPath: join(entry.path, ...link.name.split("/")) });
+        }
       }
       if (existsSync(path)) {
         const viaGit = await runGit({ cwd: repoPath, args: ["worktree", "remove", "--force", path] });

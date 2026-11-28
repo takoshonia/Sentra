@@ -1,8 +1,9 @@
 import { execFileSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import { dirname, join } from "node:path";
 import { ResourceJournal } from "../run/resources";
+import { canonicalPathSync } from "./fs-paths";
 
 export interface TestRepo {
   repoPath: string;
@@ -20,7 +21,7 @@ export function git({ cwd, args }: { cwd: string; args: string[] }): string {
 
 /** Disposable committed repository plus an empty resource journal. Tests remove `repoPath` themselves. */
 export function createTestRepo({ files }: TestRepoParams): TestRepo {
-  const repoPath = realpathSync(mkdtempSync(join(os.tmpdir(), "sentra-instances-")));
+  const repoPath = canonicalPathSync({ path: mkdtempSync(join(os.tmpdir(), "sentra-instances-")) });
   git({ cwd: repoPath, args: ["init", "-q"] });
   for (const [path, content] of Object.entries(files)) {
     mkdirSync(dirname(join(repoPath, path)), { recursive: true });

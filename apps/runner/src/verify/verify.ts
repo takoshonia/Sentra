@@ -1,6 +1,6 @@
 import { existsSync } from "node:fs";
 import { readFile, readdir, realpath, rename, unlink, writeFile } from "node:fs/promises";
-import { isAbsolute, join, relative } from "node:path";
+import { isAbsolute, join, relative, sep } from "node:path";
 import { randomUUID } from "node:crypto";
 import { BaselineFileSchema, ReplayRecordSchema, ReproResultSchema, VerifyResultSchema } from "@sentra/contracts";
 import type { BaselineResult, ConditionEvent, ImpactedScenario, PlanExecution, ReplayRecord, ReproResult, ScenarioAction, StepLogEntry, VerifyResult } from "@sentra/contracts";
@@ -101,7 +101,7 @@ async function captureStepEvidence(pending: PendingVerification, entries: StepLo
     try {
       const path = await realpath(entry.screenshot.path);
       const local = relative(root, path);
-      if (isAbsolute(local) || local === ".." || local.startsWith("../")) throw new Error("Screenshot is outside run evidence");
+      if (isAbsolute(local) || local === ".." || local.startsWith(`..${sep}`)) throw new Error("Screenshot is outside run evidence");
       const bytesHash = await fileHash(path);
       const old = pending.evidenceHashes.get(path);
       if (old !== undefined && old !== bytesHash) issues.push(`Screenshot changed: ${path}`);

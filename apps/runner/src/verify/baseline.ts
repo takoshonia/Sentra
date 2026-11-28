@@ -1,7 +1,7 @@
 import { createHash, randomUUID } from "node:crypto";
 import { existsSync } from "node:fs";
 import { readFile, readdir, realpath } from "node:fs/promises";
-import { isAbsolute, join, relative } from "node:path";
+import { isAbsolute, join, relative, sep } from "node:path";
 import { BaselineFileSchema, BaselineResultSchema, ProfilesDocumentSchema, ReproResultSchema, RouteMapSchema, ScenarioPlanSchema, TriageFileSchema } from "@sentra/contracts";
 import type { BaselineResult, BugNote, ConditionEvent, PlanExecution, ReproResult, ReproTarget, RouteMap, ScenarioPlan, TriageFile } from "@sentra/contracts";
 import type { StepExecutor } from "../browser/execute-step";
@@ -149,7 +149,7 @@ export async function requireReproStepEvidence({ run, attempt, execution, expect
     if (entry.screenshot.status !== "captured") throw new Error("Repro screenshot capture failed");
     const path = await realpath(entry.screenshot.path);
     const local = relative(root, path);
-    if (isAbsolute(local) || local === ".." || local.startsWith("../")) throw new Error("Repro screenshot is outside owned evidence");
+    if (isAbsolute(local) || local === ".." || local.startsWith(`..${sep}`)) throw new Error("Repro screenshot is outside owned evidence");
     if ((await readFile(path)).length === 0) throw new Error("Repro screenshot is empty");
   }
   if (!steps.at(-1)?.conditions.some((condition) => condition.axis === "user" && condition.applied !== null && condition.status !== "armed" && condition.status !== "not-applied")) throw new Error("Repro user behavior was not applied");

@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { readFile, readdir, realpath, stat } from "node:fs/promises";
-import { dirname, isAbsolute, relative, resolve } from "node:path";
+import { dirname, isAbsolute, relative, resolve, sep } from "node:path";
 import { RouteMapSchema } from "@sentra/contracts";
 import type { Route, RouteMap } from "@sentra/contracts";
 
@@ -147,7 +147,7 @@ async function resolveImport({ root, from, specifier }: ResolveImportParams): Pr
     try {
       const candidate = await realpath(candidateBase + suffix);
       const local = relative(root, candidate);
-      if (isAbsolute(local) || local === ".." || local.startsWith("../")) continue;
+      if (isAbsolute(local) || local === ".." || local.startsWith(`..${sep}`)) continue;
       if ((await stat(candidate)).isFile()) return local.split("\\").join("/");
     } catch { /* Try the next literal local module resolution. */ }
   }

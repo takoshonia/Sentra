@@ -2,6 +2,7 @@ import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { RunnerResponseSchema } from "@sentra/contracts";
 import type { RunnerCommand, RunnerRequest, RunnerResponse } from "@sentra/contracts";
+import { shutdownSignals } from "../run/platform";
 import type { HealthResponse } from "../server";
 
 export const DEFAULT_DAEMON_PORT = 5182;
@@ -51,15 +52,18 @@ export async function startDaemon({ port, foreground }: { port: number; foregrou
   if (foreground) {
     const { startRunnerServer } = await import("../server");
     const server = await startRunnerServer({ port });
-    process.once("SIGINT", () => void server.shutdown());
-    process.once("SIGTERM", () => void server.shutdown());
+    for (const signal of shutdownSignals()) {
+      process.once(signal, () => void server.shutdown());
+    }
     console.error(`runner listening on http://${DAEMON_HOST}:${server.port} (pid ${server.pid}), Ctrl-C to stop`);
     await server.closed;
     process.exit(0);
   }
   const serverPath = fileURLToPath(new URL("../server.ts", import.meta.url));
   const child = spawn(process.execPath, ["--import", import.meta.resolve("tsx"), serverPath], {
+    // Windows: detached is what lets the daemon outlive this CLI (it is not put in libuv's kill-on-close job).
     detached: true,
+    windowsHide: true,
     stdio: "ignore",
     env: { ...process.env, PORT: String(port) },
   });

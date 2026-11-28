@@ -2,7 +2,8 @@
 // Starts the Sentra demo stack: fixture app, runner daemon, API, dashboard.
 // Node built-ins only. Never kills anything it did not start.
 import { spawn, spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import net from "node:net";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,6 +12,10 @@ const rootDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..")
 const demoAppDir = path.join(rootDir, ".demo", "app");
 const fixtureDir = path.join(rootDir, "apps", "runner", "test-fixtures", "verification-app");
 
+const IS_WINDOWS = process.platform === "win32";
+// Exit code of a console process ended by Ctrl-C on Windows (STATUS_CONTROL_C_EXIT), unsigned and signed.
+const WINDOWS_CTRL_C_EXIT_CODES = [3221225786, -1073741510];
+const WINDOWS_CTRL_C_GRACE_MS = 300;
 const HEALTH_TIMEOUT_MS = 60_000;
 const KILL_GRACE_MS = 5_000;
 const TAIL_LINES = 20;
@@ -77,8 +82,24 @@ function prepareDemoApp() {
 function canListen({ port, host }) {
   return new Promise((resolve) => {
     const probe = net.createServer();
-    probe.once("error", (error) => resolve(error.code === "EADDRINUSE" ? false : true));
+    // EADDRNOTAVAIL (no IPv6 loopback) means nothing can be in the way on that host.
+    probe.once("error", (error) => resolve(error.code !== "EADDRINUSE" && error.code !== "EACCES"));
     probe.listen({ port, host, exclusive: true }, () => probe.close(() => resolve(true)));
+  });
+}
+
+/** Windows lets a specific bind succeed next to another process's wildcard listener, so also try to connect. */
+function isAccepting({ port, host }) {
+  return new Promise((resolve) => {
+    const socket = net.connect({ port, host });
+    const settle = (accepting) => {
+      socket.destroy();
+      resolve(accepting);
+    };
+    socket.setTimeout(1000);
+    socket.once("connect", () => settle(true));
+    socket.once("timeout", () => settle(false));
+    socket.once("error", () => settle(false));
   });
 }
 
@@ -92,7 +113,11 @@ async function preflightPorts() {
       continue;
     }
     seen.set(port, key);
-    const free = (await canListen({ port, host: "127.0.0.1" })) && (await canListen({ port, host: "::1" }));
+    const free =
+      (await canListen({ port, host: "127.0.0.1" })) &&
+      (await canListen({ port, host: "::1" })) &&
+      !(await isAccepting({ port, host: "127.0.0.1" })) &&
+      !(await isAccepting({ port, host: "::1" }));
     if (!free) {
       console.error(
         `[start] port ${port} (${serviceLabels[key]}) is already in use. Free it or override: ${portEnvNames[key]}=<port> npm start`,
@@ -115,6 +140,17 @@ function checkChromium() {
   }
 }
 
+/** The services run on node directly (no npm/npx): npm and npx are .cmd shims on Windows, which spawn cannot run without a shell. */
+const tsxLoader = import.meta.resolve("tsx");
+
+function resolveViteBin() {
+  const requireFromFrontend = createRequire(path.join(rootDir, "apps", "main-fe", "package.json"));
+  const packageJsonPath = requireFromFrontend.resolve("vite/package.json");
+  const { bin } = JSON.parse(readFileSync(packageJsonPath, "utf8"));
+  return path.join(path.dirname(packageJsonPath), typeof bin === "string" ? bin : bin.vite);
+}
+const viteBin = resolveViteBin();
+
 const children = [];
 let shuttingDown = false;
 
@@ -123,7 +159,9 @@ function spawnService({ key, command, args, cwd, env }) {
   const child = spawn(command, args, {
     cwd,
     env: { ...process.env, ...env },
-    detached: true,
+    // POSIX: own process group so the whole tree can be signalled. Windows: no detached (it opens a console); the tree is killed with taskkill.
+    detached: !IS_WINDOWS,
+    windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"],
   });
   const entry = { key, label, child, tail: [], exited: false };
@@ -134,7 +172,8 @@ function spawnService({ key, command, args, cwd, env }) {
       pending += chunk;
       const lines = pending.split("\n");
       pending = lines.pop() ?? "";
-      for (const line of lines) {
+      for (const rawLine of lines) {
+        const line = rawLine.endsWith("\r") ? rawLine.slice(0, -1) : rawLine;
         entry.tail.push(line);
         if (entry.tail.length > TAIL_LINES) entry.tail.shift();
         console.log(`[${key}] ${line}`);
@@ -149,13 +188,20 @@ function spawnService({ key, command, args, cwd, env }) {
   });
   child.on("exit", (code, signal) => {
     entry.exited = true;
-    if (!shuttingDown) void handleChildDeath({ entry, detail: `exited with ${signal ?? `code ${code}`}` });
+    if (shuttingDown) return;
+    if (IS_WINDOWS && WINDOWS_CTRL_C_EXIT_CODES.includes(code)) return;
+    void handleChildDeath({ entry, detail: `exited with ${signal ?? `code ${code}`}` });
   });
   children.push(entry);
 }
 
 function signalGroup({ entry, signal }) {
   if (entry.exited || entry.child.pid === undefined) return;
+  if (IS_WINDOWS) {
+    // Windows has no process groups and SIGTERM/SIGKILL are hard kills anyway: kill the whole tree (/T) by pid.
+    spawnSync("taskkill", ["/T", "/F", "/PID", String(entry.child.pid)], { windowsHide: true, stdio: "ignore" });
+    return;
+  }
   try {
     process.kill(-entry.child.pid, signal);
   } catch {
@@ -166,6 +212,7 @@ function signalGroup({ entry, signal }) {
 async function stopAll() {
   shuttingDown = true;
   for (const entry of [...children].reverse()) signalGroup({ entry, signal: "SIGTERM" });
+  if (IS_WINDOWS) return;
   const deadline = Date.now() + KILL_GRACE_MS;
   while (Date.now() < deadline && children.some((entry) => !entry.exited)) {
     await new Promise((resolve) => setTimeout(resolve, 100));
@@ -175,6 +222,11 @@ async function stopAll() {
 
 async function handleChildDeath({ entry, detail }) {
   if (shuttingDown) return;
+  if (IS_WINDOWS) {
+    // Ctrl-C reaches the children through the shared console as well. Give our own SIGINT handler time to win.
+    await new Promise((resolve) => setTimeout(resolve, WINDOWS_CTRL_C_GRACE_MS));
+    if (shuttingDown) return;
+  }
   console.error(`\n[start] ${entry.label} (${entry.key}) ${detail}. Stopping the rest. Last output:`);
   for (const line of entry.tail) console.error(`  ${line}`);
   await stopAll();
@@ -214,23 +266,23 @@ async function main() {
   });
   spawnService({
     key: "runner",
-    command: "npx",
-    args: ["tsx", "apps/runner/src/cli.ts", "daemon", "start", "--foreground", "--port", String(ports.runner)],
+    command: process.execPath,
+    args: ["--import", tsxLoader, path.join("apps", "runner", "src", "cli.ts"), "daemon", "start", "--foreground", "--port", String(ports.runner)],
     cwd: rootDir,
     env: { SENTRA_RUNNER_PORT: String(ports.runner), PORT: String(ports.runner) },
   });
   spawnService({
     key: "api",
-    command: "npm",
-    args: ["run", "dev", "-w", "@sentra/api"],
-    cwd: rootDir,
+    command: process.execPath,
+    args: ["--import", tsxLoader, path.join("src", "index.ts")],
+    cwd: path.join(rootDir, "apps", "api"),
     env: { PORT: String(ports.api), SENTRA_REPO: absoluteDemoApp },
   });
   spawnService({
     key: "dashboard",
-    command: "npm",
-    args: ["run", "dev", "-w", "@sentra/main-fe"],
-    cwd: rootDir,
+    command: process.execPath,
+    args: [viteBin],
+    cwd: path.join(rootDir, "apps", "main-fe"),
     env: { FE_PORT: String(ports.dashboard), API_PORT: String(ports.api) },
   });
 
@@ -264,8 +316,9 @@ async function onSignal() {
   await stopAll();
   process.exit(0);
 }
-process.on("SIGINT", onSignal);
-process.on("SIGTERM", onSignal);
+// SIGINT: Ctrl-C. SIGTERM: POSIX only in practice (emulated on Windows). SIGBREAK: Ctrl-Break on Windows. SIGHUP: console window closed on Windows.
+const stopSignals = IS_WINDOWS ? ["SIGINT", "SIGTERM", "SIGBREAK", "SIGHUP"] : ["SIGINT", "SIGTERM"];
+for (const stopSignal of stopSignals) process.on(stopSignal, onSignal);
 
 main().catch(async (error) => {
   console.error(`[start] ${error instanceof Error ? error.message : String(error)}`);

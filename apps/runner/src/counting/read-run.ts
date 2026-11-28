@@ -162,7 +162,7 @@ function readJsonlArtifact<Value>({ record, path, phase, schema }: ReadJsonlPara
     return absent({ record, path, phase });
   }
   const values: Value[] = [];
-  const lines = readFileSync(path, "utf8").split("\n");
+  const lines = readFileSync(path, "utf8").split(/\r?\n/);
   for (const [index, line] of lines.entries()) {
     if (line.trim() === "") {
       continue;
@@ -211,7 +211,7 @@ export function parseFindingsMarkdown({ text }: { text: string }): FindingsParse
     return { status: "malformed", message: "no '## Results' section" };
   }
   const rows: FindingRowRecord[] = [];
-  for (const line of text.slice(marker + "## Results".length).split("\n")) {
+  for (const line of text.slice(marker + "## Results".length).split(/\r?\n/)) {
     if (line.startsWith("## ")) {
       break;
     }

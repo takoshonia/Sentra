@@ -8,6 +8,7 @@ import type { RunLocator } from "../counting/load-summary";
 import { buildMetrics } from "../counting/metrics";
 import { AGENT_FOLDER } from "../counting/read-run";
 import { buildReportConfig, reportLocations, writeReportInputs } from "../counting/report-config";
+import { fileOpenerCommand, pythonCommand } from "../run/platform";
 import { writeJsonAtomic } from "../run/run-folder";
 import type { CommandHandler } from "./registry";
 
@@ -27,9 +28,9 @@ function buildScriptPath(): string | null {
 }
 
 function openInBrowser({ path }: { path: string }): boolean {
-  const opener = process.platform === "darwin" ? "open" : process.platform === "win32" ? "explorer" : "xdg-open";
+  const opener = fileOpenerCommand({ path });
   try {
-    const child = spawn(opener, [path], { detached: true, stdio: "ignore" });
+    const child = spawn(opener.command, opener.args, { detached: true, stdio: "ignore" });
     child.on("error", () => undefined);
     child.unref();
     return true;
@@ -68,7 +69,7 @@ export function createReportHandler(locator: RunLocator): CommandHandler<"report
       return { ok: false, error: { code: "report-script-missing", message: `qa-run-report build_report.py not found; config kept at ${locations.configPath}` } };
     }
     try {
-      const { stdout } = await execFileAsync("python3", [script, locations.configPath], {
+      const { stdout } = await execFileAsync(pythonCommand(), [script, locations.configPath], {
         timeout: summary.model.record.config.limits.cleanupGraceMs,
         maxBuffer: BUILD_OUTPUT_LIMIT_BYTES,
       });

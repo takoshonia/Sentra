@@ -1,6 +1,8 @@
 # Sentra demo (no Claude needed)
 
-Requires Node >= 22 and git.
+Requires Node >= 22 and git. Works natively on macOS, Linux and Windows (PowerShell or cmd, no WSL needed). WSL2 is the fallback if something Windows-specific breaks.
+
+The commands are the same everywhere: `npm install`, `npm start`, `npm test`.
 
 ## Steps
 
@@ -34,7 +36,20 @@ The coupon test fails on purpose: the fixture app has a planted bug (10% coupon 
 | `API_PORT` | 5181 | API |
 | `FE_PORT` | 5180 | dashboard |
 
-Use the same values for `npm start` and `npm test`, e.g.
-`DEMO_APP_PORT=5290 FE_PORT=5280 npm start`.
+Use the same values for `npm start` and `npm test`.
+
+bash / zsh / WSL2:
+
+```bash
+DEMO_APP_PORT=5290 FE_PORT=5280 npm start
+```
+
+PowerShell (the variables last for the session):
+
+```powershell
+$env:DEMO_APP_PORT=5290; $env:FE_PORT=5280; npm start
+```
+
+cmd: `set DEMO_APP_PORT=5290 && set FE_PORT=5280 && npm start`
 
 To reset the demo app: stop `npm start`, delete `.demo/`.

@@ -44,7 +44,7 @@ function splitFrontmatter({ text }: { text: string }): { fields: Map<string, str
     return null;
   }
   const fields = new Map<string, string>();
-  for (const line of (parts[1] ?? "").split("\n")) {
+  for (const line of (parts[1] ?? "").split(/\r?\n/)) {
     const match = FRONTMATTER_LINE.exec(line);
     if (match?.[1] !== undefined && match[2] !== undefined) {
       fields.set(match[1], match[2].trim());

@@ -1,7 +1,8 @@
 import { execFile } from "node:child_process";
-import { appendFileSync, mkdirSync, readFileSync, realpathSync } from "node:fs";
+import { appendFileSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname } from "node:path";
 import { promisify } from "node:util";
+import { canonicalPathSync } from "../instances/fs-paths";
 
 const execFileAsync = promisify(execFile);
 const GIT_MAX_BUFFER = 64 * 1024 * 1024;
@@ -30,13 +31,13 @@ export type ResolveRepoResult = { ok: true; repoPath: string } | { ok: false; re
 export async function resolveRepo({ repoPath }: { repoPath: string }): Promise<ResolveRepoResult> {
   let real: string;
   try {
-    real = realpathSync(repoPath);
+    real = canonicalPathSync({ path: repoPath });
   } catch {
     return { ok: false, reason: `${repoPath} does not exist` };
   }
   try {
     const topLevel = (await git({ repoPath: real, args: ["rev-parse", "--show-toplevel"] })).trim();
-    return { ok: true, repoPath: realpathSync(topLevel) };
+    return { ok: true, repoPath: canonicalPathSync({ path: topLevel }) };
   } catch {
     return { ok: false, reason: `${repoPath} is not inside a git repository` };
   }

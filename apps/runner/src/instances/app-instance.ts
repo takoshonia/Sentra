@@ -1,5 +1,3 @@
-import { realpathSync } from "node:fs";
-import { relative, sep } from "node:path";
 import type { PortBinding } from "@sentra/contracts";
 import { findFreePort, probeApp, startCommandProcess, substitutePort, waitForApp } from "../run/app-health";
 import type { StartedProcess } from "../run/app-health";
@@ -8,7 +6,8 @@ import { stopJournaledProcess } from "../run/resources";
 import type { ActiveRunView } from "../run/run-manager";
 import type { ResourceJournal } from "../run/resources";
 import { isSafeRunName } from "../run/run-folder";
-import { listeningPids, ownedTreePids, processCwd } from "./listener-identity";
+import { canonicalPathSync, isPathInside } from "./fs-paths";
+import { listeningPids, ownedTreePids, readProcessCwd } from "./listener-identity";
 
 /** Ports no instance may ever use: the developer's front end, API and the runner daemon default. */
 export const PROTECTED_PORTS: readonly number[] = [5180, 5181, 5182];
@@ -105,8 +104,7 @@ async function chooseFreePort({ journal, excluded }: { journal: ResourceJournal;
 }
 
 function isInside({ parent, child }: { parent: string; child: string }): boolean {
-  const rel = relative(parent, child);
-  return rel === "" || (!rel.startsWith("..") && !rel.startsWith(sep));
+  return isPathInside({ parent, child, allowEqual: true });
 }
 
 /**
@@ -135,17 +133,23 @@ async function verifyListenerIdentity({ started, port, worktreePath }: { started
   if (foreign.length > 0) {
     return { ok: false, reason: `port ${port} is also held by process(es) ${foreign.join(", ")} that this instance did not start` };
   }
-  const worktreeReal = realpathSync(worktreePath);
+  const worktreeReal = canonicalPathSync({ path: worktreePath });
+  let firstCwd: string | null = null;
   for (const pid of pids) {
-    const cwd = await processCwd({ pid });
-    if (cwd === null) {
+    const cwd = await readProcessCwd({ pid });
+    if (cwd.kind === "unsupported") {
+      // Windows cannot read another process's working directory. Every listener is already proven to be in the
+      // tree this instance spawned with the worktree as its working directory, so ownership rests on that proof alone.
+      continue;
+    }
+    if (cwd.kind === "unreadable") {
       return { ok: false, reason: `cannot read the working directory of listener ${pid}` };
     }
-    if (!isInside({ parent: worktreeReal, child: cwd })) {
-      return { ok: false, reason: `listener ${pid} runs in ${cwd}, not inside the worktree ${worktreeReal}` };
+    if (!isInside({ parent: worktreeReal, child: cwd.cwd })) {
+      return { ok: false, reason: `listener ${pid} runs in ${cwd.cwd}, not inside the worktree ${worktreeReal}` };
     }
+    firstCwd ??= cwd.cwd;
   }
-  const firstCwd = await processCwd({ pid: pids[0] ?? 0 });
   return { ok: true, listenerPids: pids, cwd: firstCwd ?? worktreeReal };
 }
 

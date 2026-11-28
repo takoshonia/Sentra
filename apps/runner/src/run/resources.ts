@@ -1,9 +1,12 @@
 import { execFile } from "node:child_process";
 import { existsSync, readFileSync, rmSync } from "node:fs";
-import { relative, resolve, sep } from "node:path";
+import { isAbsolute, join, relative, resolve, sep } from "node:path";
 import { RunResourcesSchema } from "@sentra/contracts";
 import type { Engine, OwnedProcess, RunResources } from "@sentra/contracts";
-import { readProcessIdentity } from "./process-identity";
+import { removeFsLinkSync, samePath } from "../instances/fs-paths";
+import { IS_WINDOWS, killWindowsTree, PLATFORM } from "./platform";
+import type { PlatformKind } from "./platform";
+import { descendantsOf, readProcessIdentity, readProcessTableSync } from "./process-identity";
 import type { ProcessIdentity } from "./process-identity";
 import { writeJsonAtomic } from "./run-folder";
 import type { LockOwner } from "./lock";
@@ -166,12 +169,12 @@ export class ResourceJournal {
   }
 
   worktreeAdded({ entry }: { entry: WorktreeEntry }): void {
-    this.state = { ...this.state, worktrees: [...this.state.worktrees.filter((item) => item.path !== entry.path), entry] };
+    this.state = { ...this.state, worktrees: [...this.state.worktrees.filter((item) => !samePath({ left: item.path, right: entry.path })), entry] };
     this.persist();
   }
 
   worktreeRemoved({ path }: { path: string }): void {
-    this.state = { ...this.state, worktrees: this.state.worktrees.filter((entry) => entry.path !== path) };
+    this.state = { ...this.state, worktrees: this.state.worktrees.filter((entry) => !samePath({ left: entry.path, right: path })) };
     this.persist();
   }
 
@@ -209,17 +212,32 @@ export function readJournalIfPresent({ path }: { path: string }): RunResources |
 
 /** OS access for cleanup, injectable so tests never signal real processes. */
 export interface ProcessControl {
+  /** Group semantics. "windows": a group is the process tree rooted at the journaled PID (see `platform.ts`). Default "posix". */
+  platform?: PlatformKind;
   readIdentity(params: { pid: number }): ProcessIdentity | null;
-  /** Sends a signal to a process or its whole group. Returns false when the target does not exist. */
+  /** Sends a signal to a process or its whole group (Windows: forcibly ends the tree). Returns false when the target does not exist. */
   signal(params: { pid: number; group: boolean; signal: NodeJS.Signals }): boolean;
-  /** True when any process still belongs to the group. */
+  /** True when any process still belongs to the group (Windows: any descendant of the root PID is still running). */
   groupAlive(params: { processGroupId: number }): boolean;
   sleep(params: { ms: number }): Promise<void>;
 }
 
+/** Windows tree liveness. A failed process-table read counts as alive, so cleanup reports instead of assuming success. */
+function windowsTreeAlive({ rootPid }: { rootPid: number }): boolean {
+  try {
+    return descendantsOf({ rows: readProcessTableSync(), rootPid }).length > 0;
+  } catch {
+    return true;
+  }
+}
+
 export const systemProcessControl: ProcessControl = {
+  platform: PLATFORM,
   readIdentity: readProcessIdentity,
   signal: ({ pid, group, signal }) => {
+    if (IS_WINDOWS && group) {
+      return killWindowsTree({ pid });
+    }
     try {
       process.kill(group ? -pid : pid, signal);
       return true;
@@ -228,6 +246,9 @@ export const systemProcessControl: ProcessControl = {
     }
   },
   groupAlive: ({ processGroupId }) => {
+    if (IS_WINDOWS) {
+      return windowsTreeAlive({ rootPid: processGroupId });
+    }
     try {
       process.kill(-processGroupId, 0);
       return true;
@@ -238,9 +259,16 @@ export const systemProcessControl: ProcessControl = {
   sleep: ({ ms }) => new Promise((done) => setTimeout(done, ms)),
 };
 
+export interface WorktreeRemoveParams {
+  repoPath: string;
+  path: string;
+  /** Journaled dependency link names (`/`-separated, relative to the worktree), unlinked first on Windows. */
+  dependencyLinkNames?: string[];
+}
+
 /** Removes an owned, unpatched baseline worktree. Fix worktrees are never passed in. */
 export interface WorktreeRemover {
-  remove(params: { repoPath: string; path: string }): Promise<{ removed: true } | { removed: false; reason: string }>;
+  remove(params: WorktreeRemoveParams): Promise<{ removed: true } | { removed: false; reason: string }>;
 }
 
 /**
@@ -248,14 +276,21 @@ export interface WorktreeRemover {
  * git forget the stale registration. `git worktree prune` only drops records of directories already gone.
  */
 export const sentraTreeWorktreeRemover: WorktreeRemover = {
-  remove: async ({ repoPath, path }) => {
+  remove: async ({ repoPath, path, dependencyLinkNames = [] }) => {
     const sentraRoot = resolve(repoPath, ".sentra");
     const target = resolve(path);
     const inside = relative(sentraRoot, target);
-    if (inside === "" || inside.startsWith("..") || inside.startsWith(sep)) {
+    // `relative` answers an absolute path when the target is on another Windows drive.
+    if (inside === "" || inside.startsWith("..") || inside.startsWith(sep) || isAbsolute(inside)) {
       return { removed: false, reason: `worktree ${path} is outside ${sentraRoot}; not deleting` };
     }
     try {
+      if (IS_WINDOWS) {
+        // Unlink directory junctions first so the recursive delete can never reach the developer's node_modules.
+        for (const name of dependencyLinkNames) {
+          removeFsLinkSync({ linkPath: join(target, ...name.split("/")) });
+        }
+      }
       rmSync(target, { recursive: true, force: true });
       await new Promise<void>((done) => {
         execFile("git", ["-C", repoPath, "worktree", "prune"], () => done());
@@ -324,6 +359,10 @@ async function waitUntilGone({ pid, startedAt, processGroupId, control, timeoutM
   return isGone({ pid, startedAt, processGroupId, control });
 }
 
+function groupLabel({ control }: { control: ProcessControl }): string {
+  return control.platform === "windows" ? "process tree" : "process group";
+}
+
 type ProcessOutcome =
   | { kind: "cleaned" }
   | { kind: "reused-pid" }
@@ -344,7 +383,7 @@ async function cleanProcess({
   if (identity === null) {
     // Leader gone. Surviving group members cannot be identified, so they are reported, not signalled.
     if (owned.processGroupId !== null && control.groupAlive({ processGroupId: owned.processGroupId })) {
-      return { kind: "retained", reason: `leader ${owned.pid} exited but its process group ${owned.processGroupId} still has members; identity unverifiable` };
+      return { kind: "retained", reason: `leader ${owned.pid} exited but its ${groupLabel({ control })} ${owned.processGroupId} still has members; identity unverifiable` };
     }
     return { kind: "cleaned" };
   }
@@ -355,15 +394,19 @@ async function cleanProcess({
   const ownGroup = control.readIdentity({ pid: process.pid })?.processGroupId ?? null;
   const useGroup = owned.processGroupId !== null && owned.processGroupId === owned.pid && owned.processGroupId !== ownGroup;
   const processGroupId = useGroup ? owned.processGroupId : null;
+  const windows = control.platform === "windows";
   control.signal({ pid: owned.pid, group: useGroup, signal: "SIGTERM" });
   if (await waitUntilGone({ pid: owned.pid, startedAt: owned.startedAt, processGroupId, control, timeoutMs: terminateGraceMs, pollMs })) {
     return { kind: "cleaned" };
   }
-  // The leader may already be gone while group members survive; a live group id is still ours (the id cannot be reused while members exist).
-  control.signal({ pid: owned.pid, group: useGroup, signal: "SIGKILL" });
+  // POSIX: the leader may already be gone while group members survive; a live group id is still ours (the id cannot be
+  // reused while members exist). Windows has no such guarantee for a PID, so the second attempt needs the root's identity.
+  if (!windows || control.readIdentity({ pid: owned.pid })?.startedAt === owned.startedAt) {
+    control.signal({ pid: owned.pid, group: useGroup, signal: "SIGKILL" });
+  }
   return (await waitUntilGone({ pid: owned.pid, startedAt: owned.startedAt, processGroupId, control, timeoutMs: terminateGraceMs, pollMs }))
     ? { kind: "cleaned" }
-    : { kind: "retained", reason: `process ${owned.pid}${useGroup ? ` or its process group ${owned.processGroupId}` : ""} did not exit after SIGKILL` };
+    : { kind: "retained", reason: `process ${owned.pid}${useGroup ? ` or its ${groupLabel({ control })} ${owned.processGroupId}` : ""} did not exit after SIGKILL` };
 }
 
 /**
@@ -426,7 +469,7 @@ export async function cleanupOwnedResources({
       report.retainedWorktrees.push(worktree.path);
       continue;
     }
-    const removal = await worktrees.remove({ repoPath: resources.repoPath, path: worktree.path });
+    const removal = await worktrees.remove({ repoPath: resources.repoPath, path: worktree.path, dependencyLinkNames: worktree.dependencyLinks.map((link) => link.name) });
     if (removal.removed) {
       journal.worktreeRemoved({ path: worktree.path });
       report.cleaned.push(worktree.path);

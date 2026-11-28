@@ -1,6 +1,7 @@
 import { spawn } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
 import { createServer } from "node:net";
+import { ownedGroupId } from "./platform";
 import { readProcessIdentity } from "./process-identity";
 import type { ProcessIdentity } from "./process-identity";
 
@@ -94,7 +95,10 @@ export function startCommandProcess({ command, cwd, port }: StartProcessParams):
   const child = spawn(command, {
     cwd,
     shell: true,
+    // Windows: detached keeps the shell out of libuv's kill-on-close job, so like POSIX the tree outlives a crashed
+    // daemon and `run recover` stops it as a tree (`taskkill /T /F`) from the journaled root. See platform.ts.
     detached: true,
+    windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"],
     env: { ...process.env, PORT: String(port) },
   });
@@ -102,7 +106,8 @@ export function startCommandProcess({ command, cwd, port }: StartProcessParams):
   if (pid === undefined) {
     return { started: false, reason: "the start command could not be spawned" };
   }
-  const identity = readProcessIdentity({ pid }) ?? { pid, startedAt: new Date().toISOString(), processGroupId: pid };
+  const read = readProcessIdentity({ pid });
+  const identity = read === null ? { pid, startedAt: new Date().toISOString(), processGroupId: pid } : { ...read, processGroupId: ownedGroupId({ pid, processGroupId: read.processGroupId }) };
   const tail = new OutputTail();
   child.stdout?.setEncoding("utf8");
   child.stderr?.setEncoding("utf8");

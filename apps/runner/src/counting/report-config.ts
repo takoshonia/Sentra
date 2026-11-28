@@ -1,8 +1,9 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import type { Agent, BugNoteFrontmatter, RunMetrics } from "@sentra/contracts";
 import { AGENT_FOLDER, absoluteEvidencePath } from "./read-run";
 import { PRIORITY_BY_SEVERITY, bugNoteFileName, serializeBugNote } from "./bug-notes";
+import { createFsLinkSync } from "../instances/fs-paths";
 import { countExecutions } from "./summary";
 import type { ConfirmedBug, RunSummary } from "./summary";
 
@@ -189,7 +190,7 @@ function symlinkImages({ source, target }: { source: string; target: string }): 
       mkdirSync(target, { recursive: true });
       const link = join(target, entry);
       if (!existsSync(link)) {
-        symlinkSync(full, link);
+        createFsLinkSync({ target: full, linkPath: link }); // Windows: file symlink, or a copy when symlinks are not permitted
       }
     }
   }

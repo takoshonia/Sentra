@@ -40,6 +40,24 @@ describe("parseInvocation: runner", () => {
   });
 });
 
+describe("parseInvocation: local crawl options", () => {
+  it("returns the crawl defaults on a bare invocation", () => {
+    const parsed = parseInvocation({ argv: [] });
+    assert.equal(parsed.kind, "ok");
+    if (parsed.kind !== "ok" || parsed.command.kind !== "local") return;
+    assert.equal(parsed.command.args.maxPages, 20);
+    assert.deepEqual(parsed.command.args.profiles, ["desktop-baseline", "mobile-layout"]);
+  });
+
+  it("carries parsed --max-pages and --profiles on a URL run", () => {
+    const parsed = parseInvocation({ argv: ["--url", "https://example.com", "--max-pages", "7", "--profiles", "mobile"] });
+    assert.equal(parsed.kind, "ok");
+    if (parsed.kind !== "ok" || parsed.command.kind !== "local") return;
+    assert.equal(parsed.command.args.maxPages, 7);
+    assert.deepEqual(parsed.command.args.profiles, ["mobile-layout"]);
+  });
+});
+
 describe("parseInvocation: init", () => {
   it("parses init claude with and without --force", () => {
     assert.deepEqual(parseInvocation({ argv: ["init", "claude"] }), {

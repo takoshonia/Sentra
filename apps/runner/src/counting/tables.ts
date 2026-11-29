@@ -1,4 +1,4 @@
-import type { Agent, Point, TablePhase, VerifyResult } from "@sentra/contracts";
+import type { Agent, IssueGroup, Point, TablePhase, VerifyResult } from "@sentra/contracts";
 import { absoluteEvidencePath } from "./read-run";
 import type { ArtifactRead, ReadProblem } from "./read-run";
 import { countExecutions, runnerLabelFor } from "./summary";
@@ -298,6 +298,20 @@ function healedNote({ summary }: { summary: RunSummary }): string | null {
   return `Healed by vision (passed with a warning): ${items.join("; ")}. Update your tests.`;
 }
 
+/**
+ * The failed checks as customer-facing problems: one row per problem with the pages it covers, so the
+ * same message never appears once per page. Null when nothing failed.
+ */
+function problemsTable({ groups }: { groups: readonly IssueGroup[] }): string | null {
+  if (groups.length === 0) {
+    return null;
+  }
+  return markdownTable({
+    headers: ["Problem", "Customer types", "Pages"],
+    rows: groups.map((group) => [group.title, group.customerTypes.join(", "), String(group.pages.length)]),
+  });
+}
+
 function finalTable({ summary, reportPath, fixDiffs }: RenderTableParams & { summary: RunSummary }): string {
   const parts: string[] = [];
   const terminal = summary.terminal;
@@ -330,6 +344,10 @@ function finalTable({ summary, reportPath, fixDiffs }: RenderTableParams & { sum
   // Healing is never hidden: a run is not "no problems" when the model had to click for the test.
   if (healedLine !== null) {
     parts.push(healedLine);
+  }
+  const problems = problemsTable({ groups: summary.problemGroups });
+  if (problems !== null) {
+    parts.push(`Problems: ${summary.problemGroups.length}\n${problems}`);
   }
   if (reportPath !== undefined) {
     parts.push(`Report: ${reportPath}`);

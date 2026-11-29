@@ -1,5 +1,7 @@
 import { appendFileSync, existsSync } from "node:fs";
-import { NO_GIT_COMMIT, NO_GIT_STATUS, RunConfigSchema, RunRecordSchema } from "@sentra/contracts";
+import { request as newRequestContext } from "playwright";
+import type { APIRequestContext } from "playwright";
+import { NO_GIT_COMMIT, NO_GIT_STATUS, CapacityResultSchema, RunConfigSchema, RunRecordSchema } from "@sentra/contracts";
 import type {
   ActiveRunPhase,
   BrowserProfile,
@@ -24,7 +26,8 @@ import type { ExecutionSession } from "../browser/execution-session";
 import type { SessionHooks, SessionManager } from "../browser/session-manager";
 import { canonicalPathSync, samePath } from "../instances/fs-paths";
 import { findFreePort, probeApp, startCommandProcess, substitutePort, waitForApp } from "./app-health";
-import { calibrationWorkloadHash, runCalibration } from "./calibration";
+import { calibrationWorkloadHash, publicReadOnlyProfiles, publicReadOnlyWorkloadHash, runCalibration } from "./calibration";
+import type { CalibrationTarget } from "./calibration";
 import { capacityCacheKey, findCachedCapacity, reuseCapacityForRun, storeCachedCapacity } from "./capacity-cache";
 import {
   collectMachine,
@@ -36,6 +39,8 @@ import {
   writeCapacityFile,
 } from "./capacity";
 import { locateRunOnDisk } from "./locate-on-disk";
+import { LINK_CHECK_TIMEOUT_MS, createLinkChecker } from "./link-checker";
+import type { LinkChecker } from "./link-checker";
 import { RunLimitsController } from "./limits";
 import { breakStaleLock, currentOwner, heartbeatLock, judgeLock, LOCK_HEARTBEAT_INTERVAL_MS, releaseLock, tryAcquireLock } from "./lock";
 import type { LockOwner } from "./lock";
@@ -90,6 +95,8 @@ export interface ActiveRunView {
   scheduler: SlotScheduler;
   limits: RunLimitsController;
   journal: ResourceJournal;
+  /** One checker per run: every same-origin link is requested at most once, however many pages carry it. */
+  linkChecker: LinkChecker;
 }
 
 interface ActiveRun {
@@ -200,6 +207,9 @@ export class RunManager implements SessionRunAccess {
   private active: ActiveRun | null = null;
   private starting = false;
   private ownerCache: LockOwner | null = null;
+  /** The run's own request context for link checks, opened on first use and disposed when the run ends. */
+  private linkRequest: Promise<APIRequestContext> | null = null;
+  private linkChecker: LinkChecker | null = null;
   private readonly ended = new Map<string, RunLocation>();
   private readonly searchRepoPaths: readonly string[];
 
@@ -241,7 +251,39 @@ export class RunManager implements SessionRunAccess {
     if (active === null || active.runId !== runId || active.config === null) {
       return null;
     }
-    return { config: active.config, paths: active.paths, scheduler: active.scheduler, limits: active.limits, journal: active.journal };
+    return {
+      config: active.config,
+      paths: active.paths,
+      scheduler: active.scheduler,
+      limits: active.limits,
+      journal: active.journal,
+      linkChecker: this.linkCheckerForRun(),
+    };
+  }
+
+  /**
+   * The run's link checker. A browser context is closed with its execution, so the checks use one standalone
+   * request context owned by the run: it is opened on the first check, reused for every page, and disposed when
+   * the run finishes. Cookies of the sessions are deliberately not shared; a link is checked as an anonymous
+   * same-origin `HEAD`/`GET`.
+   */
+  private linkCheckerForRun(): LinkChecker {
+    this.linkRequest ??= newRequestContext.newContext({
+      timeout: LINK_CHECK_TIMEOUT_MS,
+      maxRedirects: 5,
+      ignoreHTTPSErrors: false,
+    });
+    this.linkChecker ??= createLinkChecker({ request: this.linkRequest });
+    return this.linkChecker;
+  }
+
+  private async disposeLinkRequest(): Promise<void> {
+    const pending = this.linkRequest;
+    this.linkRequest = null;
+    this.linkChecker = null;
+    if (pending !== null) {
+      await pending.then((context) => context.dispose()).catch(() => undefined);
+    }
   }
 
   /** Ask before starting testing, fixing or verification work. Refused after `run stop` or the deadline. */
@@ -529,6 +571,8 @@ export class RunManager implements SessionRunAccess {
           // Handed over by the CLI; the contract already enforces loopback-only. Absent means null.
           visionUrl: request.visionUrl ?? null,
           visionUnavailableReason: request.visionUnavailableReason ?? null,
+          ...(validated.maxPages === undefined ? {} : { maxPages: validated.maxPages }),
+          ...(validated.autoCheckProfiles === undefined ? {} : { autoCheckProfiles: validated.autoCheckProfiles }),
         });
 
       const scheduler = new SlotScheduler({ effectiveSlots: 1, now: this.now, onEvent: (event) => this.appendAdmissionEvent({ paths, event }) });
@@ -855,7 +899,16 @@ export class RunManager implements SessionRunAccess {
     if (record.state.phase !== "preparing" && record.state.phase !== "mapping") {
       return failure({ code: "calibration-phase", message: "capacity calibration runs before testing starts (preparing or mapping phase)" });
     }
-    if (!config.fixture.declared || config.fixture.fixtureId !== request.fixtureId) {
+    // `target` is absent in every old caller: absent means the declared disposable fixture.
+    const calibrationTarget = request.target ?? "fixture";
+    if (calibrationTarget === "public-read-only") {
+      if (config.targetMode !== "public" || config.fixture.declared) {
+        return failure({
+          code: "calibration-target",
+          message: "public-read-only calibration runs only on a public target with no declared disposable fixture",
+        });
+      }
+    } else if (!config.fixture.declared || config.fixture.fixtureId !== request.fixtureId) {
       return failure({ code: "fixture-required", message: "capacity calibrate runs only on the run's declared disposable fixture (matching fixtureId)" });
     }
     if (this.sessions.count() > 0 || active.calibrating) {
@@ -863,34 +916,45 @@ export class RunManager implements SessionRunAccess {
     }
     const profiles = active.profiles.flatMap((entry) => (entry.assessment.status === "accepted" ? [entry.profile] : []));
     if (profiles.length === 0) {
-      return failure({ code: "profile-unsupported", message: "no accepted profile can run on this fixture" });
+      return failure({ code: "profile-unsupported", message: "no accepted profile can run on this target" });
     }
-    const profileMix: ProfileRef[] = profiles.map((profile) => ({ id: profile.id, revision: profile.revision, resolvedHash: profile.resolvedHash }));
+    // A read-only live calibration measures the two screens the plan runs, not an adverse profile whose
+    // shaping would fail a tier for a reason the run itself never repeats.
+    const calibrationProfiles = calibrationTarget === "public-read-only" ? publicReadOnlyProfiles({ profiles }) : profiles;
+    const profileMix: ProfileRef[] = calibrationProfiles.map((profile) => ({ id: profile.id, revision: profile.revision, resolvedHash: profile.resolvedHash }));
+    const workloadHash = calibrationTarget === "public-read-only" ? publicReadOnlyWorkloadHash() : calibrationWorkloadHash();
     const cacheKey = capacityCacheKey({
       headed: config.headed === true,
-      requestedBrowserSlots: config.requestedBrowserSlots,
       requestedCeiling: request.requestedCeiling,
-      fixtureId: request.fixtureId,
-      workloadHash: calibrationWorkloadHash(),
+      fixtureId: calibrationTarget === "public-read-only" ? "public-read-only" : request.fixtureId,
+      workloadHash,
       profileMix,
       budgets: request.budgets,
     });
+    // The cache is consulted before any browser opens.
     const cached = request.recalibrate === true ? null : findCachedCapacity({ repoPath: config.repoPath, key: cacheKey, now: this.now() });
     active.calibrating = true;
     try {
+      const target: CalibrationTarget =
+        calibrationTarget === "public-read-only"
+          ? { kind: "public-read-only", appUrl: config.appUrl }
+          : {
+              kind: "fixture",
+              repoPath: config.repoPath,
+              startCommand: config.startCommand,
+              fixture: config.fixture as Extract<FixtureDeclaration, { declared: true }>,
+            };
       const capacity =
         cached !== null
           ? reuseCapacityForRun({ cached, runId: config.runId, now: this.now() })
           : await active.scheduler.runExclusive(() =>
             runCalibration({
               runId: config.runId,
-              repoPath: config.repoPath,
-              fixture: config.fixture as Extract<FixtureDeclaration, { declared: true }>,
-              startCommand: config.startCommand,
+              target,
               requestedCeiling: request.requestedCeiling,
               requestedBrowserSlots: config.requestedBrowserSlots,
               budgets: request.budgets,
-              profiles,
+              profiles: calibrationProfiles,
               pool: this.pool,
               sessions: this.sessions,
               journal: active.journal,
@@ -901,14 +965,17 @@ export class RunManager implements SessionRunAccess {
       if (cached === null) {
         storeCachedCapacity({ repoPath: config.repoPath, key: cacheKey, capacity });
       }
-      writeCapacityFile({ path: active.paths.capacityJson, capacity });
-      active.capacity = capacity;
+      // A reused measurement keeps its tiers but states this run's admission: the cached artifact was
+      // written for the run that measured it, which may have asked for fewer slots.
       const slots = this.currentEffectiveSlots({ capacity, config });
-      const source = capacity.reusedFrom === undefined ? "measured now" : `reused from run ${capacity.reusedFrom.runId}, measured ${capacity.reusedFrom.measuredAt}`;
-      active.scheduler.setEffectiveSlots({ slots, reason: `capacity calibration validated ${capacity.validatedSlots} slot(s) (${source})` });
+      const stated = capacity.effectiveSlots === slots ? capacity : CapacityResultSchema.parse({ ...capacity, effectiveSlots: slots });
+      writeCapacityFile({ path: active.paths.capacityJson, capacity: stated });
+      active.capacity = stated;
+      const source = stated.reusedFrom === undefined ? "measured now" : `reused from run ${stated.reusedFrom.runId}, measured ${stated.reusedFrom.measuredAt}`;
+      active.scheduler.setEffectiveSlots({ slots, reason: `capacity calibration validated ${stated.validatedSlots} slot(s) (${source})` });
       this.pool.setSlotLimit(slots);
       this.restartPressureMonitor({ active, budgets: request.budgets });
-      return success({ capacity });
+      return success({ capacity: stated });
     } catch (error) {
       this.pool.setSlotLimit(active.scheduler.stats().effectiveSlots);
       return failure({ code: "calibration-failed", message: error instanceof Error ? error.message : String(error) });
@@ -1068,6 +1135,7 @@ export class RunManager implements SessionRunAccess {
       active.scheduler.close({ reason: "run ended" });
       await this.closeSessions({ active });
       await this.pool.shutdown().catch(() => undefined);
+      await this.disposeLinkRequest();
       const report = await cleanupOwnedResources({ journal: active.journal, control: this.control, worktrees: this.worktrees, now: this.now });
       if (active.heartbeat !== null) {
         clearInterval(active.heartbeat);

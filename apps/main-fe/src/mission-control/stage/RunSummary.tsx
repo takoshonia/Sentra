@@ -8,7 +8,7 @@ import { StartRunForm } from "./StartRunForm";
 
 export interface RunSummaryProps {
   state: RunState;
-  onOpenFindings: () => void;
+  onOpenIssues: () => void;
 }
 
 interface HeadlineParams {
@@ -37,7 +37,7 @@ function simulatedHeadline({ state }: HeadlineParams): string {
 }
 
 /** Takes the stage once every agent has retired. */
-export function RunSummary({ state, onOpenFindings }: RunSummaryProps) {
+export function RunSummary({ state, onOpenIssues }: RunSummaryProps) {
   // Healed checks are passed executions only; a healed click inside an execution that later failed is not a pass.
   const healed = state.agents.reduce((total, agent) => {
     const failed = state.findings.some((finding) => findFinding(finding.findingId).agentId === agent.agentId);
@@ -66,8 +66,8 @@ export function RunSummary({ state, onOpenFindings }: RunSummaryProps) {
           <SeverityBadge key={runtime.findingId} level={findFinding(runtime.findingId).sev} untriaged={findFinding(runtime.findingId).untriaged} />
         ))}
       </div>
-      <Button variant="secondary" iconRight="chevron-right" onClick={onOpenFindings}>
-        Review findings
+      <Button variant="secondary" iconRight="chevron-right" onClick={onOpenIssues}>
+        Review issues
       </Button>
       <StartRunForm compact />
     </motion.div>

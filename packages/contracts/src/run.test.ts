@@ -26,6 +26,7 @@ import {
   NetworkSettingsSchema,
   NO_GIT_COMMIT,
   NO_GIT_STATUS,
+  PlanPreviewSchema,
   ReproObservationSchema,
   ReproResultSchema,
   RouteMapSchema,
@@ -338,6 +339,45 @@ describe("run contracts: runner commands", () => {
     };
     assert.ok(RunnerRequestSchema.safeParse({ ...init, limits: { executionBudgetMs: 60000 } }).success);
     assert.equal(RunnerRequestSchema.safeParse({ ...init, limits: { executionBudgetMs: 3600000 } }).success, false);
+  });
+
+  it("carries an optional crawl cap and auto-check profiles on run init", () => {
+    const init = {
+      command: "run init", name: "demo", appUrl: "http://localhost:5173", repoPath: "/r", startCommand: "npm run dev -- --port {port}",
+      scope: { kind: "all" }, mode: "fix", agents: ["functional"],
+    };
+    assert.ok(RunnerRequestSchema.safeParse({ ...init, maxPages: 1, autoCheckProfiles: ["desktop-baseline"] }).success);
+    assert.ok(RunnerRequestSchema.safeParse({ ...init, maxPages: 50, autoCheckProfiles: ["desktop-baseline", "mobile-layout"] }).success);
+    assert.equal(RunnerRequestSchema.safeParse({ ...init, maxPages: 0 }).success, false);
+    assert.equal(RunnerRequestSchema.safeParse({ ...init, maxPages: 51 }).success, false);
+    assert.equal(RunnerRequestSchema.safeParse({ ...init, autoCheckProfiles: [] }).success, false);
+    assert.equal(RunnerRequestSchema.safeParse({ ...init, autoCheckProfiles: ["slow-connection"] }).success, false);
+    assert.equal(RunConfigSchema.safeParse({ ...clone(partialRun.config), autoCheckProfiles: ["mobile-layout", "mobile-layout"] }).success, false);
+  });
+
+  it("parses a plan preview and its two commands", () => {
+    const preview = {
+      runId: "r",
+      createdAt: "2026-11-28T10:00:00.000Z",
+      expiresAt: "2026-11-28T10:00:05.000Z",
+      state: "waiting",
+      pages: [{ page: "/", url: "https://example.com/", executionKeys: ["FN-PAGE-1-DB"] }],
+      profileIds: ["desktop-baseline", "mobile-layout"],
+      checks: 1,
+      approvedExecutionKeys: null,
+      decidedAt: null,
+    };
+    assert.ok(PlanPreviewSchema.safeParse(preview).success);
+    assert.ok(PlanPreviewSchema.safeParse({ ...preview, state: "approved", approvedExecutionKeys: ["FN-PAGE-1-DB"], decidedAt: "2026-11-28T10:00:04.000Z" }).success);
+    assert.equal(PlanPreviewSchema.safeParse({ ...preview, state: "waiting", pages: [{ page: "/", url: "https://example.com/", executionKeys: [] }] }).success, false);
+    assert.ok(RunnerRequestSchema.safeParse({ command: "plan preview", runId: "r" }).success);
+    assert.ok(RunnerResponseSchema.safeParse({ command: "plan preview", ok: true, result: { preview } }).success);
+    assert.ok(RunnerRequestSchema.safeParse({ command: "plan decide", runId: "r", decision: "approve", pages: ["/"], profileIds: ["desktop-baseline"] }).success);
+    assert.ok(RunnerRequestSchema.safeParse({ command: "plan decide", runId: "r", decision: "cancel" }).success);
+    assert.equal(RunnerRequestSchema.safeParse({ command: "plan decide", runId: "r", decision: "maybe" }).success, false);
+    assert.ok(
+      RunnerResponseSchema.safeParse({ command: "plan decide", ok: true, result: { preview: { ...preview, state: "approved", approvedExecutionKeys: ["FN-PAGE-1-DB"], decidedAt: "2026-11-28T10:00:04.000Z" }, keptExecutionKeys: ["FN-PAGE-1-DB"] } }).success,
+    );
   });
 });
 
@@ -1136,16 +1176,28 @@ describe("run contracts: public target mode", () => {
     assert.equal(parsed.allowWrites, false);
   });
 
-  it("accepts a public config only with report-only, external binding, no start command and at most two slots", () => {
+  it("accepts a public config only with report-only, external binding, no start command and a bounded slot count", () => {
     assert.equal(RunConfigSchema.parse(publicConfig()).targetMode, "public");
+    assert.equal(RunConfigSchema.parse(publicConfig()).allowWrites, false);
     assert.ok(RunConfigSchema.safeParse(publicConfig({ requestedBrowserSlots: 1 })).success);
+    assert.ok(RunConfigSchema.safeParse(publicConfig({ requestedBrowserSlots: 4 })).success);
+    assert.equal(RunConfigSchema.safeParse(publicConfig({ requestedBrowserSlots: 5 })).success, false);
     assert.equal(RunConfigSchema.safeParse(publicConfig({ mode: "fix" })).success, false);
     assert.equal(RunConfigSchema.safeParse(publicConfig({ portBinding: { kind: "placeholder" } })).success, false);
     assert.equal(
       RunConfigSchema.safeParse(publicConfig({ startCommand: "npm run dev -- --port {port}" })).success,
       false,
     );
-    assert.equal(RunConfigSchema.safeParse(publicConfig({ requestedBrowserSlots: 3 })).success, false);
+  });
+
+  it("caps a write-enabled public config at two slots and names the cap that applies", () => {
+    assert.equal(RunConfigSchema.parse(publicConfig({ allowWrites: true, requestedBrowserSlots: 2 })).requestedBrowserSlots, 2);
+    const fourWrites = RunConfigSchema.safeParse(publicConfig({ allowWrites: true, requestedBrowserSlots: 4 }));
+    assert.equal(fourWrites.success, false);
+    assert.match(fourWrites.error?.issues.map((issue) => issue.message).join(" ") ?? "", /at most 2 browser slots \(writes enabled\)/);
+    const fiveReadOnly = RunConfigSchema.safeParse(publicConfig({ requestedBrowserSlots: 5 }));
+    assert.equal(fiveReadOnly.success, false);
+    assert.match(fiveReadOnly.error?.issues.map((issue) => issue.message).join(" ") ?? "", /at most 4 browser slots \(read-only\)/);
   });
 
   it("rejects a local config with an external binding or without a start command", () => {

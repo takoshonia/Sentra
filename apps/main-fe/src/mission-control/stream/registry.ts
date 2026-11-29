@@ -11,6 +11,15 @@ import type { Agent, Finding } from "../types";
 const SIMULATED_AGENTS: Agent[] = [...AGENTS];
 const SIMULATED_FINDINGS: Finding[] = [...FINDINGS];
 
+/** The built-in demo data, untouched by a live run's registry swap. */
+export function simulatedAgents(): Agent[] {
+  return [...SIMULATED_AGENTS];
+}
+
+export function simulatedFindings(): Finding[] {
+  return [...SIMULATED_FINDINGS];
+}
+
 export interface RegistryContents {
   agents: Agent[];
   findings: Finding[];

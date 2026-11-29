@@ -15,7 +15,7 @@ export interface AgentFocusProps {
   agentId: string;
   onCollapse: () => void;
   onSwitch: (agentId: string) => void;
-  onFinding: (findingId: string) => void;
+  onIssue: (findingId: string) => void;
 }
 
 type CssVars = CSSProperties & Record<`--${string}`, string>;
@@ -34,7 +34,7 @@ function statusTone(status: AgentStatus) {
   return "live";
 }
 
-export function AgentFocus({ t, agentId, onCollapse, onSwitch, onFinding }: AgentFocusProps) {
+export function AgentFocus({ t, agentId, onCollapse, onSwitch, onIssue }: AgentFocusProps) {
   const agent = findAgent(agentId);
   const state = agentState(agent, t);
   const agentColor: CssVars = { "--agent": `var(--agent-${agent.key})` };
@@ -170,7 +170,7 @@ export function AgentFocus({ t, agentId, onCollapse, onSwitch, onFinding }: Agen
         </Panel>
 
         {mine.length ? (
-          <Panel title="Findings from this agent" count={mine.length} padded={false}>
+          <Panel title="Issues from this agent" count={mine.length} padded={false}>
             {mine.map((finding) => (
               <FindingRow
                 key={finding.id}
@@ -180,7 +180,7 @@ export function AgentFocus({ t, agentId, onCollapse, onSwitch, onFinding }: Agen
                 agent={finding.agent}
                 agentId={finding.agentId}
                 stage={stageOf(finding, t)}
-                onClick={() => onFinding(finding.id)}
+                onClick={() => onIssue(finding.id)}
               />
             ))}
           </Panel>

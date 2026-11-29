@@ -2,6 +2,7 @@ import { AnimatePresence, LayoutGroup, motion } from "motion/react";
 import type { CssVars } from "../screens/cssVars";
 import type { RunState } from "../stream/runState";
 import { MappingGrid } from "./MappingGrid";
+import { PlanPreviewPanel } from "./PlanPreviewPanel";
 import { RetiredStrip } from "./RetiredStrip";
 import { RunSummary } from "./RunSummary";
 import { StageStatusLabel } from "./StageStatusLabel";
@@ -17,12 +18,12 @@ export interface StageProps {
   layout: StageLayout;
   onToggleFocus: (agentId: string) => void;
   onOpenAgent: (agentId: string) => void;
-  onOpenFinding: (findingId: string) => void;
-  onOpenFindings: () => void;
+  onOpenIssue: (findingId: string) => void;
+  onOpenIssues: () => void;
 }
 
 /** The virtual computers. Tiles appear as VMs are provisioned, a bug takes the stage, finished agents retire to the strip. */
-export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding, onOpenFindings }: StageProps) {
+export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenIssue, onOpenIssues }: StageProps) {
   const { ref, size } = useElementSize<HTMLDivElement>();
   const focusId = layout.focus?.agentId ?? null;
   // Between executions the last finished one keeps the stage. The idle text is only for before any execution exists.
@@ -31,6 +32,9 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
   const stripAgentIds = heldAgentId ? layout.retired.filter((agentId) => agentId !== heldAgentId) : layout.retired;
   const ordered = focusId ? [focusId, ...stageAgentIds.filter((agentId) => agentId !== focusId)] : stageAgentIds;
   const mappingTiles = state.mapping && state.mapping.tiles.length > 0 ? state.mapping.tiles : null;
+  // The pause after mapping is only meaningful for a live run that has not finished; the demo has none.
+  const preview = !state.meta.simulated && !state.finished ? state.meta.preview : undefined;
+  const planPreview = preview !== undefined && preview.state === "waiting" ? preview : null;
   const shape = computeGridShape({ count: ordered.length, hasFocus: focusId !== null, width: size.width, height: size.height });
   const gridStyle: CssVars = {
     "--columns": `repeat(${shape.columns}, minmax(0, 1fr))`,
@@ -43,7 +47,7 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
         <div ref={ref} className="relative min-h-0 min-w-0 flex-1">
           {ordered.length === 0 ? (
             state.finished ? (
-              <RunSummary state={state} onOpenFindings={onOpenFindings} />
+              <RunSummary state={state} onOpenIssues={onOpenIssues} />
             ) : state.stalled ? (
               <motion.p
                 initial={{ opacity: 0 }}
@@ -83,13 +87,14 @@ export function Stage({ state, layout, onToggleFocus, onOpenAgent, onOpenFinding
                     findings={state.findings}
                     onToggleFocus={() => onToggleFocus(agentId)}
                     onOpenAgent={() => onOpenAgent(agentId)}
-                    onOpenFinding={onOpenFinding}
+                    onOpenIssue={onOpenIssue}
                   />
                 );
               })}
               </AnimatePresence>
             </div>
           )}
+          {planPreview === null ? null : <PlanPreviewPanel key={planPreview.createdAt} preview={planPreview} />}
         </div>
         <RetiredStrip agentIds={stripAgentIds} state={state} onOpenAgent={onOpenAgent} />
       </section>

@@ -1,9 +1,12 @@
 import type { ActionTarget, Expectation, FindingRow, PlannedExecution, RunDetail, RunListItem, StepLogEntry } from "@sentra/contracts";
-import { IS_HOSTED_RUN_PAGE, runFileUrl } from "../../api/client";
-import type { Agent, Finding, Severity } from "../types";
+import { IS_HOSTED_RUN_PAGE } from "../../api/client";
+import type { Agent, Finding, Platform, Severity } from "../types";
 import type { Frame, RunEvent } from "./events";
+import type { IssueView } from "../issues/types";
 import { DEFAULT_BOOT_SLOTS } from "./runState";
 import type { AgentRuntime, BootState, FindingRuntime, MappingStageState, MappingTileView, RunCheckSummary, RunMeta, RunState } from "./runState";
+import { buildIssueViews } from "../issues/fromLiveRun";
+import { stepScreenshotUrls } from "./screenshot";
 
 /*
   Pure adapter: API data (run list item, run detail, step log entries) -> the state the views consume.
@@ -85,15 +88,12 @@ function describeExpectation(expectation: Expectation): string {
   }
 }
 
-/** One log line: action kind, its target, then whether the expectation held. */
+/** One log line: the step's own instruction (or its action and target), then whether the expectation held. */
 function actionLabel(entry: StepLogEntry): string {
   const prefix = entry.purpose === "test" ? "" : `[${entry.purpose}] `;
+  const instruction = entry.instruction.trim();
   const target = describeTarget(entry.target);
-  const head = target
-    ? `${entry.actionKind} ${target}`
-    : entry.instruction.toLowerCase().startsWith(entry.actionKind)
-      ? entry.instruction
-      : `${entry.actionKind} ${entry.instruction}`;
+  const head = instruction !== "" ? instruction : `${entry.actionKind}${target === null ? "" : ` ${target}`}`;
   let verdict = "";
   if (entry.expectation) {
     const text = describeExpectation(entry.expectation);
@@ -191,29 +191,64 @@ function engineLabel(engine: StepLogEntry["engine"]): string {
   return engine === "chromium" ? "Chromium" : engine === "webkit" ? "WebKit" : "Firefox";
 }
 
+/** The small-screen profile and any narrow capture are shown as a phone; everything else as a desktop browser. */
+function isMobileEntry({ entry }: { entry: StepLogEntry }): boolean {
+  return entry.profile.id === "mobile-layout" || entry.viewport.width < 600;
+}
+
+interface LivePlatformParams {
+  entry: StepLogEntry;
+}
+
+function livePlatform({ entry }: LivePlatformParams): Platform {
+  const mobile = isMobileEntry({ entry });
+  return {
+    // The model of the browser actually used. OS and device are emulated or the runner host: never claimed.
+    // "linux" is the most neutral icon the existing Platform type allows.
+    os: mobile ? "ios" : "linux",
+    icon: mobile ? "apple" : "linux",
+    label: engineLabel(entry.engine),
+    version: engineLabel(entry.engine),
+    app: `${entry.profile.id} (simulated)`,
+    window: mobile ? "phone" : "browser",
+    device: mobile ? "Mobile" : undefined,
+    address: displayUrl(entry.currentUrl ?? entry.transportUrl),
+    viewport: `${entry.viewport.width} × ${entry.viewport.height}`,
+  };
+}
+
 interface ScreenshotUrlParams {
   runId: string;
   entry: StepLogEntry;
 }
 
-/** The runner stores the absolute path it wrote. The API serves paths relative to the run folder. */
 function screenshotUrl({ runId, entry }: ScreenshotUrlParams): string | null {
-  if (entry.screenshot.status !== "captured") return null;
-  const path = entry.screenshot.path;
-  const marker = `/${runId}/`;
-  const at = path.lastIndexOf(marker);
-  const relativePath = at >= 0 ? path.slice(at + marker.length) : path.startsWith("/") ? null : path;
-  return relativePath ? runFileUrl({ runId, relativePath }) : null;
+  return stepScreenshotUrls({ runId, entry }).viewport;
 }
 
-function latestScreenshot({ runId, steps }: { runId: string; steps: StepLogEntry[] }): { url: string; entry: StepLogEntry } | null {
+interface LatestShot {
+  entry: StepLogEntry;
+  viewportUrl: string;
+  fullPageUrl: string | null;
+}
+
+function latestScreenshot({ runId, steps }: { runId: string; steps: StepLogEntry[] }): LatestShot | null {
   for (let index = steps.length - 1; index >= 0; index -= 1) {
     const entry = steps[index];
     if (!entry) continue;
-    const url = screenshotUrl({ runId, entry });
-    if (url) return { url, entry };
+    const urls = stepScreenshotUrls({ runId, entry });
+    if (urls.viewport) return { entry, viewportUrl: urls.viewport, fullPageUrl: urls.fullPage };
   }
   return null;
+}
+
+/** Click steps get the pointer's click ring on the shot. */
+const CLICK_ACTIONS: ReadonlySet<StepLogEntry["actionKind"]> = new Set(["click", "double-click", "repeat-click"]);
+
+/** The step's own wording, for the tile footer and the label chip. */
+function instructionOf(entry: StepLogEntry): string {
+  const instruction = entry.instruction.trim();
+  return instruction === "" ? entry.actionKind : instruction;
 }
 
 function groupExecutions({ steps, untilMs }: { steps: StepLogEntry[]; untilMs: number }): ExecutionTrace[] {
@@ -325,33 +360,21 @@ function buildAgent({ runId, trace, done, foundAtDemo, startMs, untilMs }: Agent
   const start = done ? firstAt : Math.min(firstAt, time - MIN_RUNNING_LOCAL);
   const dur = done ? Math.max(toDemo(timeOf(last)) - firstAt, MIN_DONE_DURATION) : ((time - start) * count) / (count - 0.5);
   const shot = latestScreenshot({ runId, steps: trace.steps });
-  const address = displayUrl(last.currentUrl ?? last.transportUrl);
   return {
     id: trace.key,
-    platform: {
-      // The model of the browser actually used. OS and device are emulated or the runner host: never claimed.
-      // "linux" is the most neutral icon the existing Platform type allows.
-      os: "linux",
-      icon: "linux",
-      label: engineLabel(last.engine),
-      version: engineLabel(last.engine),
-      app: `${last.profile.id} (simulated)`,
-      window: "browser",
-      address,
-      viewport: `${last.viewport.width} × ${last.viewport.height}`,
-    },
+    platform: livePlatform({ entry: last }),
     key: trace.role,
     name: ROLE_NAMES[trace.role],
     resp: ROLE_DESCRIPTIONS[trace.role],
     kind: "terminal",
-    url: address,
+    url: displayUrl(last.currentUrl ?? last.transportUrl),
     start,
     dur,
     found: foundAtDemo === null ? undefined : [foundAtDemo],
     actions: lines,
     log: lines,
     thoughts: [],
-    screenshotUrl: shot?.url ?? null,
+    screenshotUrl: shot?.viewportUrl ?? null,
   };
 }
 
@@ -458,11 +481,20 @@ interface QueuedAgentParams {
   time: number;
 }
 
-/** A planned execution with no logged step yet. */
+/** A planned execution with no logged step yet. The phone frame needs only the profile id. */
 function queuedAgent({ execution, time }: QueuedAgentParams): Agent {
+  const mobile = execution.profileId === "mobile-layout";
   return {
     id: execution.executionKey,
-    platform: { os: "linux", icon: "linux", label: "Chromium", version: "Chromium", app: `${execution.profileId} (simulated)`, window: "browser" },
+    platform: {
+      os: mobile ? "ios" : "linux",
+      icon: mobile ? "apple" : "linux",
+      label: "Chromium",
+      version: "Chromium",
+      app: `${execution.profileId} (simulated)`,
+      window: mobile ? "phone" : "browser",
+      device: mobile ? "Mobile" : undefined,
+    },
     key: execution.agent,
     name: ROLE_NAMES[execution.agent],
     resp: ROLE_DESCRIPTIONS[execution.agent],
@@ -543,6 +575,7 @@ function metaOf({ item, detail, phase, mapping, checks }: RunMetaParams): RunMet
     idleMessage: idleMessageFor({ item, detail, phase, mapping }),
     boot: phase === "preparing" ? bootState({ detail }) : undefined,
     checks,
+    preview: detail?.preview ?? undefined,
   };
 }
 
@@ -604,7 +637,16 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
     agents.push(agent);
     const shot = latestScreenshot({ runId: item.runId, steps: trace.steps });
     const frame: Frame = shot
-      ? { kind: "screenshot", url: shot.url, width: shot.entry.viewport.width, height: shot.entry.viewport.height }
+      ? {
+          kind: "screenshot",
+          url: shot.viewportUrl,
+          width: shot.entry.viewport.width,
+          height: shot.entry.viewport.height,
+          clickPoint: shot.entry.clickPoint,
+          clicking: CLICK_ACTIONS.has(shot.entry.actionKind),
+          stepLabel: instructionOf(shot.entry),
+          fullPageUrl: shot.fullPageUrl,
+        }
       : { kind: "simulated" };
     runtimes.push({ agentId: trace.key, phase: done ? "done" : "running", stepIndex: trace.steps.length - 1, action: actionLabel(last), frame, healed: healedCount(trace.steps) });
     log.push({ type: "agent_provisioning", at: agent.start, agentId: trace.key }, { type: "agent_started", at: agent.start, agentId: trace.key });
@@ -654,6 +696,8 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
     .slice(0, LOG_LIMIT)
     .map(({ event }) => event);
 
+  const issues: IssueView[] = buildIssueViews({ runId: item.runId, detail, steps, untilMs });
+
   return {
     agents,
     findings,
@@ -670,6 +714,7 @@ export function buildLiveRun(input: LiveRunInput): LiveRunSnapshot {
       }),
       agents: runtimes,
       findings: findingRuntimes,
+      issues,
       // Map pages are stage tiles only while the run maps; testing replaces them with executions.
       mapping: phase === "mapping" ? { tiles: mapping.tiles, pagesFound: mapping.pagesFound } : undefined,
       log: newestFirst,

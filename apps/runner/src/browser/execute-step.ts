@@ -43,6 +43,8 @@ import type { VisionAvailability, VisionHealing } from "./vision-heal";
 
 const SCREENSHOT_TIMEOUT_MS = 10_000;
 const MAX_ERROR_CHARS = 500;
+/** A scroll lets layout/scroll handlers settle before the step's screenshot; it never navigates. */
+const SCROLL_SETTLE_MS = 150;
 
 export type ScreenshotCapture = (params: { page: Page }) => Promise<Buffer>;
 
@@ -69,6 +71,22 @@ export interface StepCaller {
   usage: ModelUsage;
 }
 
+/** Extra evidence one caller attaches to one step, recorded alongside the per-step screenshot. */
+export interface StepExtraEvidence {
+  fullPageScreenshot?: ScreenshotRecord;
+}
+
+export interface ExtraEvidenceParams {
+  session: ExecutionSession;
+  stepIndex: number;
+}
+
+/**
+ * Produces extra evidence for the step being executed (the auto-check's single bounded full-page capture).
+ * It must return a record rather than throw; a failure there never becomes a product finding.
+ */
+export type ExtraEvidenceCapture = (params: ExtraEvidenceParams) => Promise<StepExtraEvidence>;
+
 export interface ExecuteStepParams {
   session: ExecutionSession;
   paths: RunPaths;
@@ -83,6 +101,8 @@ export interface ExecuteStepParams {
   settle: "full" | "none";
   /** Test seam for a forced capture failure. */
   captureScreenshot?: ScreenshotCapture;
+  /** Extra evidence for this step (the auto-check's full-page capture on its final snapshot step). */
+  extraEvidence?: ExtraEvidenceCapture;
   /** The run's local vision server; absent for callers that had none (crawl, dashboard step). */
   vision?: VisionAvailability;
 }
@@ -278,6 +298,8 @@ export class StepExecutor {
     if (screenshot.status === "failed") {
       errorText = errorText === null ? `screenshot capture failed: ${screenshot.reason}` : `${errorText}; screenshot capture failed: ${screenshot.reason}`;
     }
+    // Extra evidence is additive: a failed full-page capture is recorded, never folded into the step's error.
+    const extra = params.extraEvidence === undefined ? undefined : await params.extraEvidence({ session, stepIndex }).catch(() => undefined);
 
     const title = page.isClosed() ? "" : await readTitle({ page });
     const snapshot = page.isClosed() ? "" : await readAccessibilitySnapshot({ page });
@@ -321,6 +343,7 @@ export class StepExecutor {
       ...(expectation === undefined ? {} : { expectation }),
       expectationMet,
       screenshot,
+      ...(extra?.fullPageScreenshot === undefined ? {} : { fullPageScreenshot: extra.fullPageScreenshot }),
       durationMs,
       inputTokens: caller.usage.inputTokens,
       outputTokens: caller.usage.outputTokens,
@@ -341,6 +364,7 @@ export class StepExecutor {
       case "double-click":
       case "repeat-click":
       case "type":
+      case "hover":
         return action.target;
       default:
         return undefined;
@@ -591,6 +615,26 @@ export class StepExecutor {
             break;
           }
           await page.reload({ waitUntil: "load", timeout: remaining() });
+          break;
+        }
+        case "scroll": {
+          // Bounded in-page move: no navigation, no expectation, one screenshot still follows.
+          await page.evaluate(
+            ({ percent }: { percent: number }) => {
+              window.scrollTo(0, Math.round(document.documentElement.scrollHeight * (percent / 100)));
+            },
+            { percent: action.percent },
+          );
+          await sleep(SCROLL_SETTLE_MS);
+          break;
+        }
+        case "hover": {
+          result.clickPoint = await resolveClickPoint({ page, target: action.target, viewport, timeoutMs: remaining() });
+          if (action.target.by === "point") {
+            await page.mouse.move(result.clickPoint.x, result.clickPoint.y);
+            break;
+          }
+          await locatorForTarget({ page, target: action.target }).hover({ timeout: remaining() });
           break;
         }
         case "snapshot":

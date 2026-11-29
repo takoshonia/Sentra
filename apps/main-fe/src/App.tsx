@@ -1,18 +1,20 @@
 import { MotionConfig } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { issueIdForFinding } from "./mission-control/issues/format";
+import { simulatedIssueViews } from "./mission-control/issues/fromSimulation";
+import { IssuesView } from "./mission-control/issues/IssuesView";
+import type { IssueView } from "./mission-control/issues/types";
 import { AGENTS, FINDINGS, findAgent } from "./mission-control/sim";
 import { Stage } from "./mission-control/stage/Stage";
 import { computeStageLayout } from "./mission-control/stage/stageLayout";
 import { useDashboardRun } from "./mission-control/stream/useDashboardRun";
 import { AgentFocus } from "./mission-control/views/AgentFocus";
-import { BugView } from "./mission-control/views/BugView";
 import { RunBar } from "./mission-control/views/RunBar";
 import type { Theme } from "./mission-control/views/RunBar";
-import { RunDrawer } from "./mission-control/views/RunDrawer";
 
 const THEME_KEY = "mc-theme";
 
-type View = { kind: "stage" } | { kind: "agent"; agentId: string } | { kind: "bug"; findingId: string };
+type View = { kind: "stage" } | { kind: "agent"; agentId: string } | { kind: "issues"; issueId: string | null };
 
 function readSavedTheme(): Theme | null {
   try {
@@ -36,10 +38,18 @@ function isTyping(target: EventTarget | null): boolean {
 export function App() {
   const { state, playing, togglePlaying, restart, sourceKey } = useDashboardRun();
   const [selectedView, setView] = useState<View>({ kind: "stage" });
-  // An agent of a run that is no longer shown falls back to the stage.
+  // Real runs group their FAIL observations in liveRun; the offline demo adapts its built-in findings.
+  const issues = useMemo<IssueView[]>(
+    () => (state.meta.simulated ? simulatedIssueViews() : (state.issues ?? [])),
+    [state.meta.simulated, state.issues],
+  );
+  // An agent or issue of a run that is no longer shown falls back instead of rendering stale data.
   const view: View =
-    selectedView.kind === "agent" && !AGENTS.some((agent) => agent.id === selectedView.agentId) ? { kind: "stage" } : selectedView;
-  const [drawerOpen, setDrawerOpen] = useState(false);
+    selectedView.kind === "agent" && !AGENTS.some((agent) => agent.id === selectedView.agentId)
+      ? { kind: "stage" }
+      : selectedView.kind === "issues" && selectedView.issueId !== null && !issues.some((candidate) => candidate.group.id === selectedView.issueId)
+        ? { kind: "issues", issueId: null }
+        : selectedView;
   const [pinnedAgentId, setPinnedAgentId] = useState<string | null>(null);
   const [theme, setTheme] = useState<Theme>(initialTheme);
   const layout = computeStageLayout({ state, pinnedAgentId });
@@ -56,16 +66,15 @@ export function App() {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (isTyping(event.target) || event.metaKey || event.ctrlKey || event.altKey) return;
-      if (event.key === "f" || event.key === "F") setDrawerOpen((open) => !open);
       if (event.key === "Escape") {
-        if (drawerOpen) setDrawerOpen(false);
+        if (view.kind === "issues" && view.issueId !== null) setView({ kind: "issues", issueId: null });
         else if (view.kind !== "stage") setView({ kind: "stage" });
         else setPinnedAgentId(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [drawerOpen, view.kind]);
+  }, [view]);
 
   const toggleTheme = () =>
     setTheme((current) => {
@@ -78,9 +87,11 @@ export function App() {
       return next;
     });
 
-  const openFinding = (findingId: string) => {
-    setDrawerOpen(false);
-    setView({ kind: "bug", findingId });
+  const openIssue = (issueId: string | null) => setView({ kind: "issues", issueId });
+  /** A stage callout or agent row passes a finding id: open the issue grouped from that execution. */
+  const openIssueForFinding = (findingId: string) => {
+    const executionKey = FINDINGS.find((finding) => finding.id === findingId)?.agentId ?? findingId;
+    openIssue(issueIdForFinding({ issues, findingId, executionKey }));
   };
   const openAgent = (agentId: string) => setView({ kind: "agent", agentId });
   const toggleFocus = (agentId: string) => setPinnedAgentId((current) => (current === agentId ? null : agentId));
@@ -90,11 +101,13 @@ export function App() {
     restart();
   };
 
+  const openIssueView = view.kind === "issues" && view.issueId !== null ? issues.find((candidate) => candidate.group.id === view.issueId) : undefined;
   const detail =
-    view.kind === "agent" ? `${view.agentId} · ${findAgent(view.agentId).name}` : view.kind === "bug" ? view.findingId : null;
-  const discovered = state.findings.map((finding) => finding.findingId);
-  const bugFindingId =
-    view.kind === "bug" ? (discovered.includes(view.findingId) ? view.findingId : (discovered[0] ?? FINDINGS[0]?.id)) : undefined;
+    view.kind === "agent"
+      ? `${view.agentId} · ${findAgent(view.agentId).name}`
+      : view.kind === "issues"
+        ? (openIssueView?.group.title ?? "Issues")
+        : null;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -103,10 +116,11 @@ export function App() {
           state={state}
           playing={playing}
           detail={detail}
-          drawerOpen={drawerOpen}
+          issuesOpen={view.kind === "issues"}
+          issueCount={issues.length}
           theme={theme}
           onHome={() => setView({ kind: "stage" })}
-          onToggleDrawer={() => setDrawerOpen((open) => !open)}
+          onOpenIssues={() => openIssue(null)}
           onTogglePlaying={togglePlaying}
           onRestart={replay}
           onTheme={toggleTheme}
@@ -118,8 +132,8 @@ export function App() {
               layout={layout}
               onToggleFocus={toggleFocus}
               onOpenAgent={openAgent}
-              onOpenFinding={openFinding}
-              onOpenFindings={() => setDrawerOpen(true)}
+              onOpenIssue={openIssueForFinding}
+              onOpenIssues={() => openIssue(null)}
             />
           ) : null}
           {view.kind === "agent" ? (
@@ -128,13 +142,12 @@ export function App() {
               agentId={view.agentId}
               onCollapse={() => setView({ kind: "stage" })}
               onSwitch={openAgent}
-              onFinding={openFinding}
+              onIssue={openIssueForFinding}
             />
           ) : null}
-          {view.kind === "bug" && bugFindingId ? (
-            <BugView key={bugFindingId} t={state.time} findingId={bugFindingId} simulated={state.meta.simulated} onAgent={openAgent} />
+          {view.kind === "issues" ? (
+            <IssuesView issues={issues} openIssueId={view.issueId} time={state.time} onOpenIssue={openIssue} />
           ) : null}
-          <RunDrawer open={drawerOpen} state={state} onClose={() => setDrawerOpen(false)} onOpenFinding={openFinding} />
         </main>
       </div>
     </MotionConfig>

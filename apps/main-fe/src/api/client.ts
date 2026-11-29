@@ -1,4 +1,5 @@
 import {
+  LocalPlanDecisionResponseSchema,
   LocalRunCapabilitySchema,
   LocalRunErrorSchema,
   LocalStartRunAcceptedSchema,
@@ -8,6 +9,8 @@ import {
   RunListSchema,
 } from "@sentra/contracts";
 import type {
+  LocalPlanDecisionRequest,
+  LocalPlanDecisionResponse,
   LocalRunCapability,
   LocalStartRunAccepted,
   RunDetail,
@@ -130,6 +133,57 @@ export async function startLocalRun({ url, ownershipConfirmed }: StartLocalRunPa
   const parsed = LocalStartRunAcceptedSchema.safeParse(body);
   if (!parsed.success) {
     return { kind: "invalid", message: `Response for /local/run does not match the contract: ${parsed.error.message}` };
+  }
+  return { kind: "ok", data: parsed.data };
+}
+
+export interface DecideLocalPlanParams {
+  runId: string;
+  decision: "approve" | "cancel";
+  /** Pathnames to keep; omitted keeps every page. */
+  pages?: string[];
+  /** Profile ids to keep; omitted keeps every profile. */
+  profileIds?: string[];
+}
+
+/**
+ * The dashboard's decision on the auto-check plan preview. Loopback dashboards only: hosted pages never
+ * reach this endpoint, and a 404 means no local stack is serving the dashboard.
+ */
+export async function decideLocalPlan({ runId, decision, pages, profileIds }: DecideLocalPlanParams): Promise<ApiResult<LocalPlanDecisionResponse>> {
+  const request: LocalPlanDecisionRequest = {
+    runId,
+    decision,
+    ...(pages === undefined ? {} : { pages }),
+    ...(profileIds === undefined ? {} : { profileIds }),
+  };
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE}/local/plan`, {
+      method: "POST",
+      headers: { accept: "application/json", "content-type": "application/json" },
+      body: JSON.stringify(request),
+    });
+  } catch (error) {
+    return { kind: "unreachable", reason: error instanceof Error ? error.message : "network error" };
+  }
+  if (response.status === 404) return { kind: "unreachable", reason: `HTTP ${response.status}` };
+  if (!(response.headers.get("content-type") ?? "").includes("json")) {
+    return { kind: "unreachable", reason: "no JSON API behind /api" };
+  }
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    return { kind: "invalid", message: "Response for /local/plan is not JSON" };
+  }
+  if (!response.ok) {
+    const parsedError = LocalRunErrorSchema.safeParse(body);
+    return { kind: "invalid", message: parsedError.success ? parsedError.data.error : `HTTP ${response.status}` };
+  }
+  const parsed = LocalPlanDecisionResponseSchema.safeParse(body);
+  if (!parsed.success) {
+    return { kind: "invalid", message: `Response for /local/plan does not match the contract: ${parsed.error.message}` };
   }
   return { kind: "ok", data: parsed.data };
 }

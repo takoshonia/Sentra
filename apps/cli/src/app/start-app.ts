@@ -1,5 +1,13 @@
+import { spawnSync } from "node:child_process";
 import type { DetectedApp } from "@sentra/contracts";
-import { IS_WINDOWS, killWindowsTree, startCommandProcess, substitutePort, waitForApp } from "@sentra/runner/public";
+import {
+  IS_WINDOWS,
+  killWindowsTree,
+  parseLsofListeningPorts,
+  startCommandProcess,
+  substitutePort,
+  waitForApp,
+} from "@sentra/runner/public";
 import type { StartedProcess, StartProcessResult } from "@sentra/runner/public";
 
 /**
@@ -16,6 +24,9 @@ const SHELL_METACHARACTERS = /[;&|<>$()`\r\n]/;
 
 /** How long the app gets to exit after SIGTERM before the group is killed. */
 const KILL_GRACE_MS = 5_000;
+/** How long a port a listener opened for itself gets to answer before the timeout stands. */
+const PINNED_PORT_PROBE_MS = 2_000;
+const MAX_TREE_PIDS = 64;
 
 export interface StartAppParams {
   /** `startCommandTemplate` carries `{port}`; `appDir` is the working directory. */
@@ -30,6 +41,10 @@ export interface StartedApp {
   kind: "started";
   /** Origin without a trailing slash: `http://localhost:<port>`. */
   url: string;
+  /** Port the app answers on: Sentra's free port, or the one the start script pinned. */
+  port: number;
+  /** True when the port came from the app's own start script rather than Sentra's free port. */
+  pinnedPort: boolean;
   /** Root of the started process tree. */
   pid: number;
   /** Stops the tree this call started. Idempotent. */
@@ -99,6 +114,67 @@ function tailLines({ started }: TailLinesParams): string[] {
   return text === "" ? [] : text.split("\n");
 }
 
+function childPidsOf({ pid }: { pid: number }): number[] {
+  const result = spawnSync("pgrep", ["-P", String(pid)], { encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] });
+  if (result.status !== 0 || result.stdout === null) {
+    return [];
+  }
+  return result.stdout
+    .split(/\s+/)
+    .map((token) => Number(token))
+    .filter((child) => Number.isInteger(child) && child > 0);
+}
+
+/** The started process and every descendant `pgrep -P` can reach, bounded. */
+export function processTreePids({ pid }: { pid: number }): number[] {
+  const seen = new Set<number>([pid]);
+  let frontier = [pid];
+  while (frontier.length > 0 && seen.size < MAX_TREE_PIDS) {
+    const next = frontier.flatMap((parent) => childPidsOf({ pid: parent })).filter((child) => !seen.has(child));
+    for (const child of next) {
+      seen.add(child);
+    }
+    frontier = next.slice(0, MAX_TREE_PIDS - seen.size);
+  }
+  return [...seen];
+}
+
+function listeningPortsOf({ pids }: { pids: readonly number[] }): number[] {
+  const result = spawnSync("lsof", ["-nP", "-iTCP", "-sTCP:LISTEN", "-a", "-p", pids.join(",")], {
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "ignore"],
+  });
+  return result.stdout === null ? [] : parseLsofListeningPorts({ text: result.stdout });
+}
+
+interface PinnedPortParams {
+  child: StartedProcess;
+  readyPath: string;
+  assignedPort: number;
+}
+
+/**
+ * A start script that sets its own port (`vite --port 3000` behind `npm run dev`) ignores the free port
+ * Sentra assigns. After the normal wait times out, the tree's listeners are the only evidence: exactly
+ * one new port that answers is the app; zero or several keep the timeout error. Windows has no lsof.
+ */
+async function pinnedPortAfterTimeout({ child, readyPath, assignedPort }: PinnedPortParams): Promise<number | null> {
+  if (IS_WINDOWS) {
+    return null;
+  }
+  const candidates = listeningPortsOf({ pids: processTreePids({ pid: child.identity.pid }) }).filter((candidate) => candidate !== assignedPort);
+  const [candidate] = candidates;
+  if (candidates.length !== 1 || candidate === undefined) {
+    return null;
+  }
+  const answered = await waitForApp({
+    url: `http://localhost:${candidate}${readyPath}`,
+    timeoutMs: PINNED_PORT_PROBE_MS,
+    started: child,
+  });
+  return answered.answered ? candidate : null;
+}
+
 async function stopProcessTree({ started, pid }: StopProcessTreeParams): Promise<void> {
   if (IS_WINDOWS) {
     // Windows has no process groups; the start command is a tree rooted at `pid` (see platform.ts).
@@ -154,9 +230,13 @@ export async function startApp({ app, port, readyPath, timeoutMs }: StartAppPara
 
   const answered = await waitForApp({ url: `${url}${readyPath}`, timeoutMs, started: child });
   if (!answered.answered) {
+    const pinned = await pinnedPortAfterTimeout({ child, readyPath, assignedPort: port });
+    if (pinned !== null) {
+      return { kind: "started", url: `http://localhost:${pinned}`, port: pinned, pinnedPort: true, pid, stop };
+    }
     await stop();
     return { kind: "failed", reason: answered.detail, tail: tailLines({ started: child }) };
   }
 
-  return { kind: "started", url, pid, stop };
+  return { kind: "started", url, port, pinnedPort: false, pid, stop };
 }

@@ -5,7 +5,7 @@ import { Icon } from "../../components/ui/Icon";
 import { IconButton } from "../../components/ui/IconButton";
 import { StatusDot } from "../../components/ui/StatusDot";
 import { Badge } from "../../components/ui/Badge";
-import { clock, findFinding } from "../sim";
+import { clock } from "../sim";
 import type { RunState } from "../stream/runState";
 
 export type Theme = "light" | "dark";
@@ -13,12 +13,14 @@ export type Theme = "light" | "dark";
 export interface RunBarProps {
   state: RunState;
   playing: boolean;
-  /** Extra crumbs after the run title (agent or finding detail). */
+  /** Extra crumbs after the run title (agent or Issues detail). */
   detail: string | null;
-  drawerOpen: boolean;
+  issuesOpen: boolean;
+  /** Groups in the Issues view, shown on the button. */
+  issueCount: number;
   theme: Theme;
   onHome: () => void;
-  onToggleDrawer: () => void;
+  onOpenIssues: () => void;
   onTogglePlaying: () => void;
   onRestart: () => void;
   onTheme: () => void;
@@ -55,11 +57,10 @@ function Metric({ label, children }: MetricProps) {
 }
 
 /** One line of run chrome: where you are, how the run is going, and the controls. */
-export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onToggleDrawer, onTogglePlaying, onRestart, onTheme }: RunBarProps) {
+export function RunBar({ state, playing, detail, issuesOpen, issueCount, theme, onHome, onOpenIssues, onTogglePlaying, onRestart, onTheme }: RunBarProps) {
   const time = state.time;
   const live = state.concurrentBrowsers ?? state.agents.filter((agent) => agent.phase === "running").length;
   const coverage = Math.min(78.2, 8 + time * 2.1);
-  const critical = state.findings.some((finding) => findFinding(finding.findingId).sev === "critical");
   const verified = state.findings.filter((finding) => finding.stage >= 4).length;
   const status = state.finished ? "Complete" : state.stalled ? "Stopped" : playing ? "Running" : "Paused";
 
@@ -118,25 +119,24 @@ export function RunBar({ state, playing, detail, drawerOpen, theme, onHome, onTo
 
       <button
         type="button"
-        onClick={onToggleDrawer}
-        aria-pressed={drawerOpen}
+        onClick={onOpenIssues}
+        aria-pressed={issuesOpen}
         className={`inline-flex h-[30px] cursor-pointer items-center gap-2 rounded-md px-2.5 text-sm font-medium transition-colors focus-visible:shadow-focus ${
-          drawerOpen ? "bg-active text-primary" : "text-secondary hover:bg-hover hover:text-primary"
+          issuesOpen ? "bg-active text-primary" : "text-secondary hover:bg-hover hover:text-primary"
         }`}
       >
-        <Icon name="bug" size={13} className={critical ? "text-danger" : ""} />
-        Findings
+        <Icon name="bug" size={13} className={issueCount > 0 ? "text-danger" : ""} />
+        Issues
         <motion.span
-          key={state.findings.length}
+          key={issueCount}
           initial={{ scale: 1.5 }}
           animate={{ scale: 1 }}
           className={`min-w-[18px] rounded-xs px-1 font-mono text-xs leading-[18px] ${
-            state.findings.length ? "bg-danger-soft text-danger" : "bg-raised text-tertiary"
+            issueCount ? "bg-danger-soft text-danger" : "bg-raised text-tertiary"
           }`}
         >
-          {state.findings.length}
+          {issueCount}
         </motion.span>
-        <span className="hidden font-mono text-2xs text-disabled xl:inline">F</span>
       </button>
 
       <span className="inline-flex flex-none items-center gap-0.5 border-l border-subtle pl-3">

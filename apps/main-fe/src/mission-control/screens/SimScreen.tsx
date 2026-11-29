@@ -31,7 +31,7 @@ export function SimScreen({ agent, time }: SimScreenProps) {
   // The em grows with the viewport width (cqw = 1% of the window viewport): larger in small tiles, calmer in big windows.
   const sizeClass = isPhone ? "text-[length:7cqw]" : "text-[length:calc(5.5px_+_1.1cqw)]";
   if (agent.screenshotUrl) {
-    return <img src={agent.screenshotUrl} alt="" className="absolute inset-0 size-full bg-white object-cover object-top" />;
+    return <img src={agent.screenshotUrl} alt="" className="absolute inset-0 size-full bg-white object-contain" />;
   }
   return <div className={`absolute inset-0 ${sizeClass}`}>{state.status === "queued" ? <ScrBoot agent={agent} time={time} /> : <Screen agent={agent} state={state} />}</div>;
 }

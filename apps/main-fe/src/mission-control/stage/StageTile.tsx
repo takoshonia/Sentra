@@ -1,5 +1,5 @@
 import { AnimatePresence, motion } from "motion/react";
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 import { Badge } from "../../components/ui/Badge";
 import { Button } from "../../components/ui/Button";
 import { Icon } from "../../components/ui/Icon";
@@ -9,8 +9,10 @@ import { SeverityBadge } from "../../components/ui/SeverityBadge";
 import { AgentScreen } from "../screens/AgentScreen";
 import type { AgentScreenStatus } from "../screens/AgentScreen";
 import type { CssVars } from "../screens/cssVars";
+import { ShotFrame } from "../screens/ShotFrame";
 import { SimScreen } from "../screens/SimScreen";
 import { agentState, clock, findAgent, findFinding } from "../sim";
+import type { Frame } from "../stream/events";
 import type { AgentRuntime, FindingRuntime } from "../stream/runState";
 import type { StageFocus } from "./stageLayout";
 
@@ -23,7 +25,7 @@ export interface StageTileProps {
   findings: FindingRuntime[];
   onToggleFocus: () => void;
   onOpenAgent: () => void;
-  onOpenFinding: (findingId: string) => void;
+  onOpenIssue: (findingId: string) => void;
 }
 
 const TILE_SPRING = { type: "spring", stiffness: 260, damping: 32, mass: 0.9 } as const;
@@ -34,14 +36,63 @@ function tileStatus(runtime: AgentRuntime, time: number): AgentScreenStatus {
   return agentState(findAgent(runtime.agentId), time).status;
 }
 
+interface ViewLabelParams {
+  frame: Frame;
+  isPhone: boolean;
+  platformViewport: string | undefined;
+}
+
+/** "Mobile · 390 × 844" / "Desktop · 1440 × 900", from the frame the tile is actually showing. */
+function viewLabelFor({ frame, isPhone, platformViewport }: ViewLabelParams): string {
+  const viewport = frame.kind === "screenshot" ? `${frame.width} × ${frame.height}` : platformViewport;
+  const device = isPhone ? "Mobile" : "Desktop";
+  return viewport === undefined ? device : `${device} · ${viewport}`;
+}
+
+interface TileHeaderStatusProps {
+  runtime: AgentRuntime;
+  findingCount: number;
+  healed: number;
+}
+
+/** PASS/FAIL/Healed (or queued) inside the tile header, so nothing floats over the bug count. */
+function TileHeaderStatus({ runtime, findingCount, healed }: TileHeaderStatusProps): ReactNode {
+  if (runtime.phase === "provisioning") {
+    return (
+      <span className="inline-flex items-center gap-1.5 font-mono text-2xs text-tertiary">
+        <Spinner sizeClass="size-3" />
+        queued
+      </span>
+    );
+  }
+  if (runtime.phase !== "done") return null;
+  return (
+    <>
+      {findingCount === 0 && healed > 0 ? (
+        <Badge tone="warning" icon="sparkle" mono>
+          Healed
+        </Badge>
+      ) : null}
+      <Badge tone={findingCount > 0 ? "danger" : "success"} icon={findingCount > 0 ? "x" : "check"} mono>
+        {findingCount > 0 ? "FAIL" : "PASS"}
+      </Badge>
+    </>
+  );
+}
+
 /** One virtual computer on the stage. Spans 2×2 cells while it holds the focus. */
-export function StageTile({ ref, runtime, time, focus, findings, onToggleFocus, onOpenAgent, onOpenFinding }: StageTileProps) {
+export function StageTile({ ref, runtime, time, focus, findings, onToggleFocus, onOpenAgent, onOpenIssue }: StageTileProps) {
   const agent = findAgent(runtime.agentId);
   const state = agentState(agent, time);
   const focused = focus?.agentId === runtime.agentId;
   const findingCount = findings.filter((finding) => findFinding(finding.findingId).agentId === agent.id).length;
   const status = tileStatus(runtime, time);
   const healed = runtime.healed ?? 0;
+  const frame = runtime.frame;
+  const isPhone = agent.platform.window === "phone";
+  // A captured viewport keeps its own shape in the window; the simulation keeps the desk's fixed one.
+  const aspect = frame.kind === "screenshot" ? `${frame.width} / ${frame.height}` : "16 / 10";
+  const viewLabel = viewLabelFor({ frame, isPhone, platformViewport: agent.platform.viewport });
 
   return (
     <motion.div
@@ -68,29 +119,28 @@ export function StageTile({ ref, runtime, time, focus, findings, onToggleFocus, 
         progress={state.progress}
         findings={findingCount}
         action={runtime.action ?? (runtime.phase === "provisioning" ? "provisioning virtual computer…" : "starting")}
+        aspect={aspect}
+        viewLabel={viewLabel}
+        headerRight={<TileHeaderStatus runtime={runtime} findingCount={findingCount} healed={healed} />}
         onExpand={onOpenAgent}
         onSelect={onToggleFocus}
       >
-        <SimScreen agent={agent} time={time} />
+        {frame.kind === "screenshot" ? (
+          <ShotFrame
+            url={frame.url}
+            viewport={{ width: frame.width, height: frame.height }}
+            fullPageUrl={frame.fullPageUrl ?? null}
+            allowFullPage={focused}
+            clickPoint={frame.clickPoint ?? null}
+            stepLabel={frame.stepLabel ?? null}
+            clicking={frame.clicking ?? false}
+            agent={agent.key}
+            stepKey={runtime.stepIndex}
+          />
+        ) : (
+          <SimScreen agent={agent} time={time} />
+        )}
       </AgentScreen>
-      {runtime.phase === "provisioning" ? (
-        <span className="pointer-events-none absolute top-[9px] right-[84px] z-10 inline-flex items-center gap-1.5 font-mono text-2xs text-tertiary">
-          <Spinner sizeClass="size-3" />
-          queued
-        </span>
-      ) : null}
-      {runtime.phase === "done" ? (
-        <div className="pointer-events-none absolute top-[9px] right-[84px] z-10 flex items-center gap-1.5">
-          {findingCount === 0 && healed > 0 ? (
-            <Badge tone="warning" icon="sparkle" mono>
-              Healed
-            </Badge>
-          ) : null}
-          <Badge tone={findingCount > 0 ? "danger" : "success"} icon={findingCount > 0 ? "x" : "check"} mono>
-            {findingCount > 0 ? "FAIL" : "PASS"}
-          </Badge>
-        </div>
-      ) : null}
       <AnimatePresence>
         {focused && focus.kind === "finding" ? (
           <FindingCallout
@@ -98,7 +148,7 @@ export function StageTile({ ref, runtime, time, focus, findings, onToggleFocus, 
             findingId={focus.findingId}
             stage={findings.find((finding) => finding.findingId === focus.findingId)?.stage ?? 0}
             remaining={Math.max(0, focus.until - time)}
-            onOpen={() => onOpenFinding(focus.findingId)}
+            onOpen={() => onOpenIssue(focus.findingId)}
           />
         ) : null}
         {focused && focus.kind === "pinned" ? (
@@ -116,7 +166,6 @@ export function StageTile({ ref, runtime, time, focus, findings, onToggleFocus, 
     </motion.div>
   );
 }
-
 interface FindingCalloutProps {
   findingId: string;
   stage: number;
@@ -152,7 +201,7 @@ function FindingCallout({ findingId, stage, remaining, onOpen }: FindingCalloutP
         <LifecycleTrack stage={stage} compact />
         <div className="flex items-center gap-2 pt-0.5">
           <Button size="sm" variant="secondary" iconRight="chevron-right" onClick={onOpen}>
-            Evidence &amp; fix
+            Open issue
           </Button>
           <span className="flex-1" />
           <span className="font-mono text-2xs text-tertiary">back to grid in {Math.ceil(remaining)}s</span>

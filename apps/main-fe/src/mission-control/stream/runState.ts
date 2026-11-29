@@ -1,3 +1,5 @@
+import type { PlanPreview } from "@sentra/contracts";
+import type { IssueView } from "../issues/types";
 import type { Frame, RunEvent, StreamMessage } from "./events";
 
 export type AgentPhase = "provisioning" | "running" | "done";
@@ -75,6 +77,8 @@ export interface RunMeta {
   boot?: BootState;
   /** Execution counts for the end-of-run summary. Absent for the simulation and idle states. */
   checks?: RunCheckSummary;
+  /** The auto-check plan preview, while the run pauses after mapping. Absent for the simulation. */
+  preview?: PlanPreview;
 }
 
 export interface RunState {
@@ -92,6 +96,8 @@ export interface RunState {
   agents: AgentRuntime[];
   /** Findings in discovery order. */
   findings: FindingRuntime[];
+  /** Issues grouped from the run's FAIL observations. Absent for the simulation, which builds its own. */
+  issues?: IssueView[];
   /** Map crawl pages at the view position. Only while the run is mapping. */
   mapping?: MappingStageState;
   /** Run events received so far, newest first. */

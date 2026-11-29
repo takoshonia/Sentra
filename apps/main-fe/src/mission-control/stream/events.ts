@@ -5,10 +5,29 @@
   .ai/architecture/README.md. Move to @sentra/contracts once the team agrees.
 */
 
+/** A step's click point, in CSS pixels of the captured viewport. */
+export interface FrameClickPoint {
+  x: number;
+  y: number;
+}
+
 /** What a virtual computer shows. A live run sends a Playwright screenshot per step. */
 export type Frame =
   | { kind: "simulated" }
-  | { kind: "screenshot"; url: string; width: number; height: number };
+  | {
+      kind: "screenshot";
+      url: string;
+      width: number;
+      height: number;
+      /** Where the step clicked, so the tile can draw the agent's pointer on the shot. */
+      clickPoint?: FrameClickPoint | null;
+      /** True for click, double-click and repeat-click steps: the pointer shows a click ring. */
+      clicking?: boolean;
+      /** The step's instruction, shown as a short label on the shot. */
+      stepLabel?: string;
+      /** Full-page capture of the same step, when the runner recorded one. */
+      fullPageUrl?: string | null;
+    };
 
 export type RunEvent =
   | { type: "agent_provisioning"; at: number; agentId: string }

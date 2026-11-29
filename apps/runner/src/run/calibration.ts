@@ -39,20 +39,58 @@ export const CALIBRATION_WORKLOAD = {
   perExecutionSteps: 4,
 } as const;
 
+/**
+ * A live site is never mutated: no fixture instance, no click, no form input, no POST. Each execution opens
+ * its own context against the target URL, asserts visible text, dwells, captures and closes.
+ */
+export const PUBLIC_READ_ONLY_WORKLOAD = {
+  id: "public-read-only-load-capture-v1",
+  description:
+    "Fresh context per execution against a live read-only target: load the app URL (status < 400), assert visible body text, dwell 750 ms with every context of the tier open, capture a PNG screenshot (> 1000 bytes), close; no clicks, no form input, no writes",
+  perExecutionSteps: 3,
+} as const;
+
 export function calibrationWorkloadHash(): string {
   return createHash("sha256").update(`${CALIBRATION_WORKLOAD.id}|${CALIBRATION_WORKLOAD.description}|${CALIBRATION_WORKLOAD.perExecutionSteps}`).digest("hex").slice(0, 16);
 }
 
+export function publicReadOnlyWorkloadHash(): string {
+  return createHash("sha256").update(`${PUBLIC_READ_ONLY_WORKLOAD.id}|${PUBLIC_READ_ONLY_WORKLOAD.description}|${PUBLIC_READ_ONLY_WORKLOAD.perExecutionSteps}`).digest("hex").slice(0, 16);
+}
+
+/**
+ * Where calibration executes. `fixture` starts one run-owned disposable instance per execution;
+ * `public-read-only` opens every execution against the live target and never writes.
+ */
+export type CalibrationTarget =
+  | {
+      kind: "fixture";
+      repoPath: string;
+      startCommand: string;
+      fixture: Extract<FixtureDeclaration, { declared: true }>;
+    }
+  | { kind: "public-read-only"; appUrl: string };
+
+/** The two screens the auto-check plan uses; a read-only live calibration measures exactly their workload. */
+export const PUBLIC_READ_ONLY_PROFILE_IDS: readonly string[] = ["desktop-baseline", "mobile-layout"];
+
+/**
+ * Profile mix for the public read-only calibration: the screens the plan will actually run, never an adverse
+ * profile whose shaping would fail a tier for reasons the run itself will not repeat. One accepted screen is
+ * used alone; when neither is accepted the caller's accepted list stays as it is.
+ */
+export function publicReadOnlyProfiles({ profiles }: { profiles: BrowserProfile[] }): BrowserProfile[] {
+  const preferred = PUBLIC_READ_ONLY_PROFILE_IDS.flatMap((id) => profiles.filter((profile) => profile.id === id).slice(0, 1));
+  return preferred.length > 0 ? preferred : profiles;
+}
+
 export interface CalibrationParams {
   runId: string;
-  repoPath: string;
-  fixture: Extract<FixtureDeclaration, { declared: true }>;
-  /** The run's start command; every execution gets its own instance on its own free port. */
-  startCommand: string;
+  target: CalibrationTarget;
   requestedCeiling: number;
   requestedBrowserSlots: number;
   budgets: CapacityBudgets;
-  /** Profiles that can run on this fixture (accepted by the profile assessment). */
+  /** Profiles that can run on this target (accepted by the profile assessment). */
   profiles: BrowserProfile[];
   pool: BrowserPool;
   sessions: SessionManager;
@@ -93,10 +131,16 @@ function percentile50(values: number[]): number {
 
 async function startFixtureInstance({
   params,
+  startCommand,
+  repoPath,
+  fixture,
   attemptId,
   startupTimeoutMs,
 }: {
   params: CalibrationParams;
+  startCommand: string;
+  repoPath: string;
+  fixture: Extract<FixtureDeclaration, { declared: true }>;
   attemptId: string;
   startupTimeoutMs: number;
 }): Promise<{ ok: true; handle: FixtureInstanceHandle } | { ok: false; reason: string }> {
@@ -105,7 +149,7 @@ async function startFixtureInstance({
   const instanceId = `fixture-instance-${attemptId}`;
   const stamp = params.now().toISOString();
   params.journal.reservePort({ port, processId: null });
-  const started = startCommandProcess({ command: substitutePort({ command: params.startCommand, port }), cwd: params.repoPath, port });
+  const started = startCommandProcess({ command: substitutePort({ command: startCommand, port }), cwd: repoPath, port });
   if (!started.started) {
     params.journal.releasePort({ port });
     return { ok: false, reason: started.reason };
@@ -122,7 +166,7 @@ async function startFixtureInstance({
   });
   params.journal.attachPortProcess({ port, processId });
   params.journal.fixtureInstanceCreated({
-    entry: { id: instanceId, attemptId, stateSeed: params.fixture.stateSeed, processId, port, createdAt: stamp, releasedAt: null },
+    entry: { id: instanceId, attemptId, stateSeed: fixture.stateSeed, processId, port, createdAt: stamp, releasedAt: null },
   });
   const baseUrl = `http://127.0.0.1:${port}/`;
   const answered = await waitForApp({ url: baseUrl, timeoutMs: startupTimeoutMs, signal: params.signal, started: started.process });
@@ -138,17 +182,15 @@ async function releaseFixtureInstance({ params, handle }: { params: CalibrationP
   params.journal.releasePort({ port: handle.port });
 }
 
-async function runWorkloadExecution({
-  params,
-  profile,
-  attemptId,
-  baseUrl,
-}: {
+interface WorkloadExecutionParams {
   params: CalibrationParams;
   profile: BrowserProfile;
   attemptId: string;
   baseUrl: string;
-}): Promise<ExecutionOutcome> {
+}
+
+async function runWorkloadExecution({ params, profile, attemptId, baseUrl }: WorkloadExecutionParams): Promise<ExecutionOutcome> {
+  const target = params.target;
   const started = Date.now();
   let sessionId: string | null = null;
   let seen: BrowserSeen = { browserVersion: null, launchMode: null };
@@ -160,7 +202,9 @@ async function runWorkloadExecution({
       targetInstance: "dev",
       baseUrl,
       profile,
-      fixture: params.fixture,
+      ...(target.kind === "public-read-only"
+        ? { fixture: { declared: false } as FixtureDeclaration, targetMode: "public" as const, allowWrites: false }
+        : { fixture: target.fixture }),
     });
     sessionId = session.sessionId;
     seen = { browserVersion: session.label.browserVersion, launchMode: session.label.launchMode };
@@ -174,11 +218,14 @@ async function runWorkloadExecution({
     if (visibleTextLength === 0) {
       return { passed: false, timedOut: false, ms: Date.now() - started, detail: "page has no visible text", ...seen };
     }
-    const button = page.locator("button:visible").first();
-    const target = (await button.count()) > 0 ? button : page.locator('a[href^="/"]:visible').first();
-    if ((await target.count()) > 0) {
-      await target.click();
-      await page.waitForLoadState("domcontentloaded");
+    // A live target is read-only: the interaction half of the fixture workload never runs there.
+    if (target.kind === "fixture") {
+      const button = page.locator("button:visible").first();
+      const clickTarget = (await button.count()) > 0 ? button : page.locator('a[href^="/"]:visible').first();
+      if ((await clickTarget.count()) > 0) {
+        await clickTarget.click();
+        await page.waitForLoadState("domcontentloaded");
+      }
     }
     await page.waitForTimeout(DWELL_MS);
     const png = await page.screenshot({ type: "png" });
@@ -219,8 +266,16 @@ async function withStageDeadline<Result>({ promise, deadlineMs, onTimeout }: { p
 async function measureTier({ params, slots }: { params: CalibrationParams; slots: number }): Promise<TierResult> {
   const mix = params.profiles;
   const assignments = Array.from({ length: slots }, (_, index) => ({ profile: mix[index % mix.length] as BrowserProfile, attemptId: `CAL-${slots}-${index + 1}` }));
+  const target = params.target;
   const startupTimeoutMs = Math.min(params.budgets.stageDeadlineMs, 60_000);
-  const started = await Promise.all(assignments.map(({ attemptId }) => startFixtureInstance({ params, attemptId, startupTimeoutMs })));
+  const started =
+    target.kind === "fixture"
+      ? await Promise.all(
+          assignments.map(({ attemptId }) =>
+            startFixtureInstance({ params, repoPath: target.repoPath, startCommand: target.startCommand, fixture: target.fixture, attemptId, startupTimeoutMs }),
+          ),
+        )
+      : [];
   const handles = started.flatMap((result) => (result.ok ? [result.handle] : []));
   const startFailure = started.find((result) => !result.ok);
   if (startFailure !== undefined && !startFailure.ok) {
@@ -237,13 +292,13 @@ async function measureTier({ params, slots }: { params: CalibrationParams; slots
   const wallStart = Date.now();
   const outcomes = await Promise.all(
     assignments.map(({ profile, attemptId }, index) => {
-      const handle = handles[index];
+      const baseUrl = target.kind === "public-read-only" ? target.appUrl : handles[index]?.baseUrl;
       const timedOut: ExecutionOutcome = { passed: false, timedOut: true, ms: params.budgets.stageDeadlineMs, detail: "stage deadline", browserVersion: null, launchMode: null };
-      if (handle === undefined) {
+      if (baseUrl === undefined) {
         return Promise.resolve<ExecutionOutcome>({ passed: false, timedOut: false, ms: 0, detail: "no fixture instance", browserVersion: null, launchMode: null });
       }
       return withStageDeadline({
-        promise: runWorkloadExecution({ params, profile, attemptId, baseUrl: handle.baseUrl }),
+        promise: runWorkloadExecution({ params, profile, attemptId, baseUrl }),
         deadlineMs: params.budgets.stageDeadlineMs,
         onTimeout: timedOut,
       });
@@ -291,8 +346,9 @@ async function measureTier({ params, slots }: { params: CalibrationParams; slots
 }
 
 /**
- * Controlled ramp on a declared disposable fixture. Each tier runs `slots` simultaneous executions, each
- * on its own fixture instance and fresh context. A tier is validated only by measurement within the
+ * Controlled ramp on one target. `fixture` mode runs each tier on its own disposable instances; the live
+ * `public-read-only` mode opens every execution against the run's app URL and writes nothing. Each tier runs
+ * `slots` simultaneous executions in a fresh context. A tier is validated only by measurement within the
  * budgets frozen in the request; a failed tier or an admission refusal stops the ramp and every later tier
  * stays untested. Requesting a ceiling never validates it.
  */
@@ -330,6 +386,22 @@ export async function runCalibration(params: CalibrationParams): Promise<Capacit
   const machine = collectMachine({ engineVersion: seenVersion ?? readPinnedChromiumVersion(), launchMode: seenLaunchMode });
   const highestMeasured = Math.max(1, ...measuredTiers.map((tier) => tier.slots));
   const swapSupported = measuredTiers.every((tier) => tier.status === "untested" || tier.measured.swapUsedMiBBefore !== null);
+  const workload: CapacityResult["workload"] =
+    params.target.kind === "public-read-only"
+      ? {
+          id: PUBLIC_READ_ONLY_WORKLOAD.id,
+          hash: publicReadOnlyWorkloadHash(),
+          description: PUBLIC_READ_ONLY_WORKLOAD.description,
+          fixtureId: "public-read-only",
+          perExecutionSteps: PUBLIC_READ_ONLY_WORKLOAD.perExecutionSteps,
+        }
+      : {
+          id: CALIBRATION_WORKLOAD.id,
+          hash: calibrationWorkloadHash(),
+          description: CALIBRATION_WORKLOAD.description,
+          fixtureId: params.target.fixture.fixtureId,
+          perExecutionSteps: CALIBRATION_WORKLOAD.perExecutionSteps,
+        };
   return assembleCapacity({
     runId: params.runId,
     requestedCeiling: params.requestedCeiling,
@@ -337,13 +409,7 @@ export async function runCalibration(params: CalibrationParams): Promise<Capacit
     tiers: assembleTiers({ planned, measuredTiers, stoppedReason }),
     machine,
     profileMix,
-    workload: {
-      id: CALIBRATION_WORKLOAD.id,
-      hash: calibrationWorkloadHash(),
-      description: CALIBRATION_WORKLOAD.description,
-      fixtureId: params.fixture.fixtureId,
-      perExecutionSteps: CALIBRATION_WORKLOAD.perExecutionSteps,
-    },
+    workload,
     topology: { browserProcesses: 1, contextsPerBrowser: highestMeasured, pagesPerContext: 1 },
     budgets: params.budgets,
     unsupportedTelemetry: [

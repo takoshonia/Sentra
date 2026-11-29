@@ -4,6 +4,7 @@ import {
   FindingRowSchema,
   FixRecordSchema,
   AgentSchema,
+  PlanPreviewSchema,
   RunMetricsSchema,
   RunPhaseSchema,
   TerminalStateSchema,
@@ -64,6 +65,8 @@ export const PlannedExecutionSchema = z.object({
   agent: AgentSchema,
   /** Profile id of the frozen profile (a built-in id for hand-written tests). */
   profileId: z.string().min(1),
+  /** Set on a generated route auto-check: the page it opens. Null for hand-written executions. */
+  autoCheck: z.object({ url: z.url() }).nullable().default(null),
 });
 export type PlannedExecution = z.infer<typeof PlannedExecutionSchema>;
 
@@ -81,6 +84,8 @@ export const RunDetailSchema = z.object({
   browserContexts: z.array(BrowserContextSpanSchema).default([]),
   /** Executions of `plan.json` in plan order. Empty until the plan is compiled. */
   plannedExecutions: z.array(PlannedExecutionSchema).default([]),
+  /** The auto-check plan preview while the run pauses for approval; null before or without one. */
+  preview: PlanPreviewSchema.nullable().default(null),
 });
 export type RunDetail = z.infer<typeof RunDetailSchema>;
 
@@ -90,3 +95,23 @@ export const RunEventSchema = z.object({
   entry: StepLogEntrySchema,
 });
 export type RunEvent = z.infer<typeof RunEventSchema>;
+
+/**
+ * `POST /api/local/plan` on the CLI's loopback stack: the dashboard's decision on a plan preview.
+ * Absent `pages` keeps every page, absent `profileIds` keeps every profile; hand-written executions
+ * are always kept.
+ */
+export const LocalPlanDecisionRequestSchema = z.object({
+  runId: z.string().min(1),
+  decision: z.enum(["approve", "cancel"]),
+  pages: z.array(z.string().min(1)).optional(),
+  profileIds: z.array(z.string().min(1)).optional(),
+});
+export type LocalPlanDecisionRequest = z.infer<typeof LocalPlanDecisionRequestSchema>;
+
+/** The runner's `plan decide` answer, proxied unchanged to the dashboard. */
+export const LocalPlanDecisionResponseSchema = z.object({
+  preview: PlanPreviewSchema,
+  keptExecutionKeys: z.array(z.string().min(1)),
+});
+export type LocalPlanDecisionResponse = z.infer<typeof LocalPlanDecisionResponseSchema>;

@@ -21,7 +21,6 @@ interface CapacityCacheEntry {
 
 export interface CapacityCacheKeyParams {
   headed: boolean;
-  requestedBrowserSlots: number;
   requestedCeiling: number;
   fixtureId: string;
   workloadHash: string;
@@ -29,14 +28,17 @@ export interface CapacityCacheKeyParams {
   budgets: CapacityBudgets;
 }
 
-/** Machine (hostname, CPU count, total memory), real launch mode and requested slots, plus the workload inputs. */
-export function capacityCacheKey({ headed, requestedBrowserSlots, requestedCeiling, fixtureId, workloadHash, profileMix, budgets }: CapacityCacheKeyParams): string {
+/**
+ * Machine (hostname, CPU count, total memory), real launch mode, the requested ceiling and the workload
+ * inputs. The run's own requested slots are deliberately absent: a measurement made at 4 is the same
+ * measurement for a later run that asks 2, and effective slots are recomputed per run from the tiers.
+ */
+export function capacityCacheKey({ headed, requestedCeiling, fixtureId, workloadHash, profileMix, budgets }: CapacityCacheKeyParams): string {
   const material = JSON.stringify({
     hostname: os.hostname(),
     logicalCpus: Math.max(1, os.cpus().length),
     memoryBytes: os.totalmem(),
     launchMode: resolveLaunchMode({ headed }),
-    requestedBrowserSlots,
     requestedCeiling,
     fixtureId,
     workloadHash,

@@ -6,7 +6,11 @@ Test a web app the way real customers use it. Run one command in the root of you
 npx sentra-qa
 ```
 
-Sentra reads the app, starts it on a free port, picks a browser, runs the checks in `sentra-tests/` as each of the five customer types, and opens a live dashboard in your browser. When the run ends the terminal shows the totals, one line per problem, the report path and the dashboard address. The dashboard stays up until you press Ctrl-C, which stops the app and everything else Sentra started.
+Sentra reads the app, starts it on a free port, picks a browser, runs the checks in `sentra-tests/` as each of the five customer types, and opens a live dashboard in your browser. When the run ends the terminal shows the totals, one line per problem, the report path and the dashboard address. The dashboard stays up until you press Ctrl-C, which stops the app and everything else Sentra started; pass `--once` to run once and exit instead.
+
+Browser sessions run in parallel: 4 by default. `--slots <n>` (1-8) or the `SENTRA_SLOTS` environment variable changes it; the flag wins over the variable.
+
+`--max-pages <n>` (1-50, default 20) caps how many pages a URL run discovers and checks. `--profiles desktop,mobile` tests only the customer types you name, comma-separated, in the order given; the default is both. Both flags shape the auto-checks Sentra generates for a repository without hand-written tests.
 
 Local runs send nothing to Sentra Cloud. The vision model, when you use it, runs on your machine.
 
@@ -19,6 +23,7 @@ Requires Node.js 22 or newer and git. Works in macOS, Linux, PowerShell and cmd 
 - The framework: Vite, Next.js, Create React App, Astro, Nuxt or Angular. The start command comes from the framework the script or the dependencies point at.
 - The package manager from the lockfile: pnpm, yarn, bun, or npm when there is none.
 - A free port, which Sentra passes to the app. It prints what it found, for example `Detected vite app, starting \`npm run dev -- --port 5291 --strictPort\` on port 5291`.
+- A port pinned in the start script itself (`PORT=4100 react-scripts start`, `vite --port 4100`, `next dev -p 4100`). Sentra uses that port instead of the free one and says `App started on port 4100 (pinned in the start script)`. If a script starts on its own port without naming it, Sentra checks the app's process for exactly one new listening port and uses it; several new ports keep the timeout error.
 - The browser: an installed Google Chrome first, then a Chromium that Playwright downloaded earlier. Only when neither exists does Sentra download Chromium once and say so.
 
 Sentra waits up to 2 minutes for the app to answer. If it does not, Sentra stops the app it started, shows the last 20 lines of the app's output and exits with code 2. If the repository has no `dev` or `start` script and no `startCommand`, Sentra says so and names the config setting to add.
@@ -65,7 +70,15 @@ Optional, at the repository root. Every field has a default, so the file is only
 npx sentra-qa --url https://staging.example.com
 ```
 
-This reads and tests the deployed site and starts nothing: Sentra does not detect or run an app from the repository. It first asks `Do you own this site or have permission to test it? [y/N]`; pass `--yes` for CI or any non-interactive terminal. The site is tested read-only by default, and `--allow-writes` lifts that guard with a warning that the run may change live data. A live site gets at most 2 browser slots. If the first load is blocked by bot protection, Sentra stops with `This site blocks automated browsers; test a preview/staging URL instead`. Reproduction, fixes and verification are local-only and are skipped for a deployed site.
+This reads and tests the deployed site and starts nothing: Sentra does not detect or run an app from the repository. It discovers and checks at most 20 pages unless `--max-pages` says otherwise, and tests both customer types unless `--profiles` names fewer. It first asks `Do you own this site or have permission to test it? [y/N]`; pass `--yes` for CI or any non-interactive terminal. The site is tested read-only by default, and `--allow-writes` lifts that guard with a warning that the run may change live data. A live site is shared, so it gets at most 4 browser slots read-only and 2 with `--allow-writes`, whatever `--slots` or `SENTRA_SLOTS` asks for. If the first load is blocked by bot protection, Sentra stops with `This site blocks automated browsers; test a preview/staging URL instead`. Reproduction, fixes and verification are local-only and are skipped for a deployed site.
+
+## Approving the pages to check
+
+A repository with tests in `sentra-tests/` runs those. Without them, Sentra maps the app and plans one read-only auto-check per discovered page, for the customer types in `--profiles`, up to `--max-pages`.
+
+Before those checks run, the dashboard shows the plan: the pages, the checks and the profiles. **Start now** approves all of it; **Cancel** stops the run before any check. You can also keep a subset of pages and profiles. The preview waits 5 seconds for an answer; when nobody decides in time, the run approves everything and continues.
+
+The terminal prints the same preview line and the countdown, and never waits for Enter. `--once`, CI and any run without a served dashboard do not pause at all: the preview is approved immediately.
 
 ## Writing tests in `sentra-tests/`
 

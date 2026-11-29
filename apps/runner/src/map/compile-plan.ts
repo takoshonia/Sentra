@@ -36,6 +36,7 @@ const ADVERSE_EXECUTION_TIMEOUT_MS = 90_000;
 
 /** Auto-checks are read-only opens of discovered routes: one per route, at most this many. */
 const AUTO_CHECK_ROUTE_CAP = 20;
+/** Default auto-check customer types: the two screens a live or local app is checked as. */
 const AUTO_CHECK_PROFILE_IDS: readonly BuiltInProfileId[] = ["desktop-baseline", "mobile-layout"];
 const AUTO_CHECK_ACTION_TIMEOUT_MS = 10_000;
 const AUTO_CHECK_EXECUTION_TIMEOUT_MS = 60_000;
@@ -282,7 +283,8 @@ function compileAutoChecks({ routeMap, config, profiles }: CompileAutoChecksPara
   const flows: PlanFlow[] = [];
   const scenarios: LogicalScenario[] = [];
   const executions: PlanExecution[] = [];
-  const entries = AUTO_CHECK_PROFILE_IDS.flatMap((profileId) => {
+  const allowedProfiles = config.autoCheckProfiles ?? AUTO_CHECK_PROFILE_IDS;
+  const entries = allowedProfiles.flatMap((profileId) => {
     const entry = profiles.profiles.find((candidate) => candidate.profile.id === profileId);
     return entry === undefined || entry.assessment.status === "rejected" ? [] : [{ profileId, profile: entry.profile }];
   });

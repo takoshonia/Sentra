@@ -6,12 +6,14 @@ import type {
   CapacityResult,
   FixtureDeclaration,
   HandTestFile,
+  PlanPreview,
   RunnerCommand,
   RunnerRequest,
   TargetMode,
   VisionUnavailableReason,
   VisionUrl,
 } from "@sentra/contracts";
+import { describePlanPreview } from "../commands/plan-preview";
 import { runPathsFor } from "../run/run-folder";
 import { isOkResponseFor, postCommand, resolveDaemonPort, startDaemon } from "./daemon-client";
 import type { OkResponse } from "./daemon-client";
@@ -28,6 +30,8 @@ const DEFAULT_SLOTS = 4;
 const HEADED_SLOT_CAP = 4;
 const MAX_SLOTS = 50;
 const IDENTITY_TIMEOUT_MS = 3000;
+/** The composite asks for the preview state this often while the dashboard is deciding. */
+const PREVIEW_POLL_MS = 250;
 /** Budgets from the P0 capacity findings (docs/sentra-run/teams/team-a/p0-findings.md). */
 const CALIBRATION_BUDGETS: CapacityBudgets = {
   maxPeakRssSumMiB: 6144,
@@ -83,11 +87,26 @@ export interface RunHandTestsParams {
   printDemoHints: boolean;
   /** Printed as `Dashboard: <url>` after a successful run; null skips the line. */
   dashboardUrl: string | null;
+  /** Cap on routes the map crawl visits; absent keeps the target's own limit. */
+  maxPages?: number;
+  /** Customer types the generated auto-checks may use; absent means both screens. */
+  autoCheckProfiles?: Array<"desktop-baseline" | "mobile-layout">;
+  /** Wait up to the preview's 5 s for a dashboard decision. Absent or false approves immediately. */
+  waitForPreview?: boolean;
 }
 
 export type RunHandTestsResult =
   | { kind: "ok"; runId: string; runFolder: string; reportPath: string | null; totalsLine: string | null; effectiveSlots: number }
-  | { kind: "failed"; code: string; message: string; runId: string | null };
+  | { kind: "failed"; code: string; message: string; runId: string | null }
+  | {
+      /** The dashboard cancelled the plan preview; the run stopped as cancelled and built no report. */
+      kind: "cancelled";
+      runId: string;
+      runFolder: string;
+      reportPath: null;
+      totalsLine: null;
+      effectiveSlots: number;
+    };
 
 /** A runner command that answered `ok: false`, or a precondition of the composite that failed. */
 class CompositeError extends Error {
@@ -221,6 +240,62 @@ function sleep(ms: number): Promise<void> {
   return new Promise((done) => setTimeout(done, ms));
 }
 
+interface DecidePreviewParams {
+  run: TestRun;
+  runId: string;
+  decision: "approve" | "cancel";
+}
+
+/** Applies a decision; `null` when the decision would keep no execution at all (the plan stays as compiled). */
+async function decidePreview({ run, runId, decision }: DecidePreviewParams): Promise<string[] | null> {
+  try {
+    const decided = await run.call({ command: "plan decide", fields: { runId, decision } });
+    return decided.keptExecutionKeys;
+  } catch (error) {
+    if (error instanceof CompositeError && error.code === "plan-decision-empty") {
+      console.log(`      plan preview: ${error.message}`);
+      return null;
+    }
+    throw error;
+  }
+}
+
+interface SettlePlanPreviewParams {
+  run: TestRun;
+  runId: string;
+  preview: PlanPreview;
+  /** Never true for a terminal, `--once` or CI run. */
+  waitForPreview: boolean;
+  now?: () => number;
+}
+
+type PlanPreviewOutcome =
+  | { kind: "approved"; keptExecutionKeys: string[] | null }
+  | { kind: "cancelled" };
+
+/**
+ * The bounded pause after mapping: poll the preview until the dashboard decided, or approve everything when
+ * the 5 s window expires. Repeating `plan decide` after a decision returns the recorded decision, so a slow
+ * dashboard can never reopen a plan.
+ */
+async function settlePlanPreview({ run, runId, preview, waitForPreview, now = () => Date.now() }: SettlePlanPreviewParams): Promise<PlanPreviewOutcome> {
+  if (!waitForPreview) {
+    return { kind: "approved", keptExecutionKeys: await decidePreview({ run, runId, decision: "approve" }) };
+  }
+  let current = preview;
+  while (current.state === "waiting" && now() < Date.parse(current.expiresAt)) {
+    await sleep(PREVIEW_POLL_MS);
+    current = (await run.call({ command: "plan preview", fields: { runId } })).preview;
+  }
+  if (current.state === "cancelled") {
+    return { kind: "cancelled" };
+  }
+  if (current.state === "approved") {
+    return { kind: "approved", keptExecutionKeys: current.approvedExecutionKeys };
+  }
+  return { kind: "approved", keptExecutionKeys: await decidePreview({ run, runId, decision: "approve" }) };
+}
+
 /** Submits keys, then resubmits the ones the runner deferred behind the baseline barrier until none remain. */
 async function runUntilSettled({ run, runId, executionKeys }: { run: TestRun; runId: string; executionKeys: string[] }): Promise<void> {
   let remaining = executionKeys;
@@ -291,6 +366,7 @@ interface CalibrateParams {
   run: TestRun;
   runId: string;
   fixture: FixtureDeclaration;
+  targetMode: TargetMode;
   requestedSlots: number;
   recalibrate: boolean;
 }
@@ -320,12 +396,14 @@ function targetInitFields({ targetMode, allowWrites }: TargetInitParams): Target
 }
 
 /** Runs `capacity calibrate` and prints the effective slot count. Any failure falls back to the measured cap (1) and says why. */
-async function calibrateCapacity({ run, runId, fixture, requestedSlots, recalibrate }: CalibrateParams): Promise<number> {
+async function calibrateCapacity({ run, runId, fixture, targetMode, requestedSlots, recalibrate }: CalibrateParams): Promise<number> {
   if (requestedSlots === 1) {
     console.log("      effective browser slots: 1 (1 requested, calibration not needed)");
     return 1;
   }
-  if (!fixture.declared) {
+  // A public target declares no fixture; it is calibrated read-only against the live URL instead.
+  const publicReadOnly = targetMode === "public" && !fixture.declared;
+  if (!fixture.declared && !publicReadOnly) {
     console.log("      calibration skipped: the app does not declare a disposable fixture (/__identity), so capacity stays unmeasured");
     console.log("      effective browser slots: 1");
     return 1;
@@ -333,7 +411,14 @@ async function calibrateCapacity({ run, runId, fixture, requestedSlots, recalibr
   try {
     const { capacity } = await run.call({
       command: "capacity calibrate",
-      fields: { runId, fixtureId: fixture.fixtureId, requestedCeiling: requestedSlots, budgets: CALIBRATION_BUDGETS, ...(recalibrate ? { recalibrate: true } : {}) },
+      fields: {
+        runId,
+        fixtureId: publicReadOnly ? "public-read-only" : (fixture as Extract<FixtureDeclaration, { declared: true }>).fixtureId,
+        ...(publicReadOnly ? { target: "public-read-only" as const } : {}),
+        requestedCeiling: requestedSlots,
+        budgets: CALIBRATION_BUDGETS,
+        ...(recalibrate ? { recalibrate: true } : {}),
+      },
     });
     printCalibration({ capacity, requestedSlots });
     return capacity.effectiveSlots;
@@ -372,6 +457,8 @@ interface ExecuteResult {
   reportPath: string | null;
   totalsLine: string | null;
   effectiveSlots: number;
+  /** The dashboard cancelled the preview; no test, triage or report ran. */
+  cancelled: boolean;
 }
 
 /** Runs the whole sequence; returns the run id, the absolute report path, the totals line and the measured slots. */
@@ -407,6 +494,8 @@ async function execute({ run, params, onRunInitialized }: ExecuteParams): Promis
       ...(params.headed ? { headed: true } : {}),
       visionUrl: params.visionUrl ?? null,
       visionUnavailableReason: params.visionUnavailableReason ?? null,
+      ...(params.maxPages === undefined ? {} : { maxPages: params.maxPages }),
+      ...(params.autoCheckProfiles === undefined ? {} : { autoCheckProfiles: params.autoCheckProfiles }),
     },
   });
   const runId = init.record.config.runId;
@@ -414,7 +503,7 @@ async function execute({ run, params, onRunInitialized }: ExecuteParams): Promis
   console.log(`      run ${runId}`);
 
   run.announce("calibrate browser capacity");
-  const effectiveSlots = await calibrateCapacity({ run, runId, fixture, requestedSlots: params.requestedSlots, recalibrate: params.recalibrate });
+  const effectiveSlots = await calibrateCapacity({ run, runId, fixture, targetMode, requestedSlots: params.requestedSlots, recalibrate: params.recalibrate });
 
   run.announce("map the app");
   await run.call({ command: "run phase", fields: { runId, phase: "mapping" } });
@@ -433,11 +522,26 @@ async function execute({ run, params, onRunInitialized }: ExecuteParams): Promis
   await run.call({ command: "plan render", fields: { runId } });
   console.log(`      ${compiled.executionKeys.length} execution(s): ${compiled.executionKeys.join(", ")}`);
 
+  // Bounded pause: the dashboard may drop pages or customer types, but a terminal/CI run approves at once.
+  const { preview } = await run.call({ command: "plan preview", fields: { runId } });
+  console.log(`      ${describePlanPreview({ preview })}`);
+  const outcome = await settlePlanPreview({ run, runId, preview, waitForPreview: params.waitForPreview === true });
+  if (outcome.kind === "cancelled") {
+    const reason = "plan preview cancelled in the dashboard";
+    await run.call({ command: "run stop", fields: { runId, reason } });
+    await run.call({ command: "run end", fields: { runId, state: "cancelled", reason } }).catch((error: unknown) => {
+      console.error(`could not end run ${runId}: ${error instanceof Error ? error.message : String(error)}`);
+    });
+    console.log(`      run cancelled before testing; ${runPathsFor({ repoPath: params.repoPath, runId }).runFolder}`);
+    return { runId, reportPath: null, totalsLine: null, effectiveSlots, cancelled: true };
+  }
+  const plannedKeys = outcome.keptExecutionKeys ?? compiled.executionKeys;
+
   run.announce("test: baseline executions first");
   await run.call({ command: "run phase", fields: { runId, phase: "testing" } });
   const { baselineKeys, otherKeys } = splitExecutionKeys({
     planPath: isAbsolute(compiled.planPath) ? compiled.planPath : resolve(params.repoPath, compiled.planPath),
-    executionKeys: compiled.executionKeys,
+    executionKeys: plannedKeys,
   });
   await runUntilSettled({ run, runId, executionKeys: baselineKeys });
   run.announce(`test: remaining profiles (up to ${effectiveSlots} in parallel)`);
@@ -478,7 +582,7 @@ async function execute({ run, params, onRunInitialized }: ExecuteParams): Promis
 
   run.announce("end run");
   await run.call({ command: "run end", fields: { runId, state: "finished" } });
-  return { runId, reportPath: reportPath === null ? null : resolve(reportPath), totalsLine: totals ?? null, effectiveSlots };
+  return { runId, reportPath: reportPath === null ? null : resolve(reportPath), totalsLine: totals ?? null, effectiveSlots, cancelled: false };
 }
 
 async function failRun({ run, runId, error }: { run: TestRun; runId: string | null; error: CompositeError }): Promise<void> {
@@ -515,6 +619,16 @@ export async function runHandTests(params: RunHandTestsParams): Promise<RunHandT
         runId = initialized;
       },
     });
+    if (executed.cancelled) {
+      return {
+        kind: "cancelled",
+        runId: executed.runId,
+        runFolder: runPathsFor({ repoPath: params.repoPath, runId: executed.runId }).runFolder,
+        reportPath: null,
+        totalsLine: null,
+        effectiveSlots: executed.effectiveSlots,
+      };
+    }
     if (params.dashboardUrl !== null) {
       console.log(`Dashboard: ${params.dashboardUrl}`);
     }
@@ -558,6 +672,10 @@ export async function runTestCommand(argv: string[]): Promise<number> {
   });
   if (result.kind === "failed") {
     return 1;
+  }
+  if (result.kind === "cancelled") {
+    console.log("Run cancelled from the dashboard before testing.");
+    return 0;
   }
   console.log(result.reportPath === null ? "Report: not built (Python 3 missing); results are in the run folder above" : `Report: ${result.reportPath}`);
   return 0;

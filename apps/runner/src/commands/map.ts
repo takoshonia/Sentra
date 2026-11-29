@@ -4,7 +4,7 @@ import { ProfilesDocumentSchema, RouteMapSchema, RunRecordSchema, ScenarioPlanSc
 import type { Route, RouteMap } from "@sentra/contracts";
 import type { StepExecutor } from "../browser/execute-step";
 import type { SessionManager } from "../browser/session-manager";
-import { canonicalCrawlUrl, crawlApp, crawlLimitsFor, crawlWorkersFor } from "../map/crawl";
+import { canonicalCrawlUrl, crawlApp, crawlLimitsFor, crawlLimitsWith, crawlWorkersFor } from "../map/crawl";
 import type { CrawlLimits, CrawlResult } from "../map/crawl";
 import { discoverRepoRoutes } from "../map/repo-routes";
 import { validateScenarioPlan } from "../map/scenario-plan";
@@ -108,7 +108,7 @@ export function createMapHandler({ runs, sessions, executor }: MapHandlerDeps): 
       if (profile === undefined) throw new Error("Desktop baseline profile is missing");
       if (!run.config.profiles.some((reference) => reference.id === profile.id && reference.revision === profile.revision && reference.resolvedHash === profile.resolvedHash) || !run.config.engines.includes(profile.engine)) throw new Error("Map profile is outside the frozen run configuration");
       const repository = await discoverRepoRoutes({ repoPath: run.config.repoPath, runId: request.runId, appUrl: run.config.appUrl });
-      const limits = crawlLimitsFor(run.config.targetMode);
+      const limits = crawlLimitsWith({ limits: crawlLimitsFor(run.config.targetMode), maxPages: run.config.maxPages });
       const workers = crawlWorkersFor({ targetMode: run.config.targetMode, effectiveSlots: run.scheduler.stats().effectiveSlots });
       const crawl = await runs.withReadOnlyCrawlSlots({ runId: request.runId, slots: workers, task: () => crawlApp({ run, sessions, executor, profile, workers }) });
       const routeMap = mergeRouteMaps({ repository, crawl, limits });

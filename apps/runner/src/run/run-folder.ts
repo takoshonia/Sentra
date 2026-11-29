@@ -12,6 +12,8 @@ export interface RunPaths {
   runJson: string;
   planJson: string;
   planMd: string;
+  /** `plan preview` output the dashboard reads; the runner writes it, the dashboard only decides. */
+  planPreviewJson: string;
   routesJson: string;
   triageJson: string;
   baselineJson: string;
@@ -68,6 +70,7 @@ export function runPathsFor({ repoPath, runId }: RunPathsParams): RunPaths {
     runJson: join(runFolder, "run.json"),
     planJson: join(runFolder, "plan.json"),
     planMd: join(runFolder, "plan.md"),
+    planPreviewJson: join(runFolder, "preview.json"),
     routesJson: join(runFolder, "routes.json"),
     triageJson: join(runFolder, "triage.json"),
     baselineJson: join(runFolder, "baseline.json"),

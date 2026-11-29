@@ -21,7 +21,7 @@ export function MappingGrid({ tiles }: MappingGridProps) {
                   src={tile.screenshotUrl}
                   alt={`Screenshot of ${tile.path}`}
                   loading="lazy"
-                  className="h-full w-full object-cover object-top"
+                  className="h-full w-full object-contain"
                 />
               ) : (
                 <span className="flex h-full items-center justify-center text-tertiary">

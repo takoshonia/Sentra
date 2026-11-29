@@ -21,6 +21,7 @@ import { createTriageRecordHandler } from "./triage";
 import { createVisualCheckHandler } from "./visual";
 import { createFixRecordHandler } from "./fix";
 import { createPlanCompileHandler, createPlanRenderHandler, createPlanValidateHandler } from "./plan";
+import { createPlanDecideHandler, createPlanPreviewHandler } from "./plan-preview";
 import { createReproCheckHandler, createReproRunHandler } from "./repro";
 import { createRunInitHandler } from "./run-init";
 import { createRunEndHandler, createRunPhaseHandler, createRunRecoverHandler, createRunStopHandler } from "./run-end";
@@ -156,6 +157,8 @@ export function createCommandRegistry({ sessions, runs, daemon, executor }: Regi
   registry.register("plan validate", createPlanValidateHandler(runs));
   registry.register("plan render", createPlanRenderHandler(runs));
   registry.register("plan compile", createPlanCompileHandler(runs));
+  registry.register("plan preview", createPlanPreviewHandler(runs));
+  registry.register("plan decide", createPlanDecideHandler(runs));
   registry.register("fix record", createFixRecordHandler(runs));
   registry.register("triage record", createTriageRecordHandler(runs));
   registry.register("table", createTableHandler(runs));

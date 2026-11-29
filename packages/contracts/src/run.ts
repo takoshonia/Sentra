@@ -413,6 +413,15 @@ export type RunScope = z.infer<typeof RunScopeSchema>;
 export const TargetModeSchema = z.enum(["local", "public"]);
 export type TargetMode = z.infer<typeof TargetModeSchema>;
 
+/** A deployed site is shared: a read-only run may open four browser slots, a write-enabled one only two. */
+export const PUBLIC_READ_ONLY_SLOT_CAP = 4;
+export const PUBLIC_WRITE_SLOT_CAP = 2;
+
+/** Slot ceiling that applies to a public target; local runs are only bounded by the request itself. */
+export function publicSlotCap({ allowWrites }: { allowWrites: boolean }): number {
+  return allowWrites ? PUBLIC_WRITE_SLOT_CAP : PUBLIC_READ_ONLY_SLOT_CAP;
+}
+
 export const TargetUrlSchema = z.url({ protocol: /^https?$/ }).refine((value) => {
   const url = new URL(value);
   return !url.username && !url.password;
@@ -613,6 +622,10 @@ export const RunConfigSchema = z
     visionUrl: VisionUrlSchema.nullable().default(null).optional(),
     /** Why `visionUrl` is null. Absent in old run folders: defaults to null. */
     visionUnavailableReason: VisionUnavailableReasonSchema.nullable().default(null).optional(),
+    /** Optional cap on routes the map crawl visits. Never above the target's own crawl limit. */
+    maxPages: z.number().int().min(1).max(50).optional(),
+    /** Profiles the generated auto-checks may use. Absent means both. */
+    autoCheckProfiles: z.array(z.enum(["desktop-baseline", "mobile-layout"])).min(1).optional(),
   })
   .superRefine((config, ctx) => {
     if (new Set(config.engines).size !== config.engines.length) {
@@ -624,9 +637,18 @@ export const RunConfigSchema = z
     if (new Set(config.profiles.map((profile) => profile.id)).size !== config.profiles.length) {
       ctx.addIssue({ code: "custom", message: "duplicate profile id", path: ["profiles"] });
     }
-    if (config.targetMode === "public" && (config.mode !== "report-only" || config.portBinding.kind !== "external" ||
-        config.startCommand !== "" || config.requestedBrowserSlots > 2)) {
-      ctx.addIssue({ code: "custom", message: "public targets require report-only mode, external binding and at most two slots" });
+    if (config.autoCheckProfiles !== undefined && new Set(config.autoCheckProfiles).size !== config.autoCheckProfiles.length) {
+      ctx.addIssue({ code: "custom", message: "duplicate auto-check profile", path: ["autoCheckProfiles"] });
+    }
+    if (config.targetMode === "public") {
+      const slotCap = publicSlotCap({ allowWrites: config.allowWrites });
+      if (config.mode !== "report-only" || config.portBinding.kind !== "external" ||
+          config.startCommand !== "" || config.requestedBrowserSlots > slotCap) {
+        ctx.addIssue({
+          code: "custom",
+          message: `public targets require report-only mode, external binding, no start command and at most ${slotCap} browser slots (${config.allowWrites ? "writes enabled" : "read-only"})`,
+        });
+      }
     }
     if (config.targetMode === "local" && (!config.startCommand || config.portBinding.kind === "external" ||
         !config.sourceFingerprint.includesTracked || !config.sourceFingerprint.includesUntracked)) {
@@ -768,6 +790,8 @@ export const ActionKindSchema = z.enum([
   "press",
   "back",
   "reload",
+  "scroll",
+  "hover",
   "snapshot",
   "check",
   "condition-trigger",
@@ -807,6 +831,10 @@ export const ScenarioActionSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("press"), key: IdSchema, ...actionBase }),
   z.object({ kind: z.literal("back"), ...actionBase }),
   z.object({ kind: z.literal("reload"), ...actionBase }),
+  /** Scrolls the document to `percent` of its scrollable height. No navigation, no expectation. */
+  z.object({ kind: z.literal("scroll"), percent: z.number().int().min(0).max(100), ...actionBase }),
+  /** Moves the pointer to the target without clicking it. */
+  z.object({ kind: z.literal("hover"), target: ActionTargetSchema, ...actionBase }),
   z.object({ kind: z.literal("snapshot"), ...actionBase }),
   z.object({ kind: z.literal("check"), instruction: IdSchema, expectation: ExpectationSchema }),
   z.object({ kind: z.literal("condition-trigger"), trigger: ConditionTriggerSchema, ...actionBase }),
@@ -929,6 +957,11 @@ export const StepLogEntrySchema = z
     expectationMet: z.boolean().nullable(),
     /** Null path only on capture failure, with a reason. */
     screenshot: ScreenshotRecordSchema,
+    /**
+     * One bounded full-page capture attached to the final step of a read-only auto-check; absent when the
+     * caller took none. Never replaces the per-step `screenshot`.
+     */
+    fullPageScreenshot: ScreenshotRecordSchema.optional(),
     durationMs: z.number().nonnegative(),
     ...ModelUsageSchema.shape,
     escalation: StepEscalationSchema.optional(),
@@ -1217,6 +1250,38 @@ export const ScenarioPlanSchema = z
     });
   });
 export type ScenarioPlan = z.infer<typeof ScenarioPlanSchema>;
+
+// ---------------------------------------------------------------------------
+// Plan preview (dashboard pause after mapping)
+// ---------------------------------------------------------------------------
+
+/** One discovered page and the auto-check executions planned for it. */
+export const PlanPreviewPageSchema = z.object({
+  /** Pathname of the route, e.g. `/pricing`. */
+  page: IdSchema,
+  url: z.url(),
+  executionKeys: z.array(IdSchema).min(1),
+});
+export type PlanPreviewPage = z.infer<typeof PlanPreviewPageSchema>;
+
+/**
+ * `preview.json`: written by `plan preview` after mapping and before testing. The dashboard may approve a
+ * subset of pages/profiles or cancel; the runner approves everything itself when nobody decides in time.
+ */
+export const PlanPreviewSchema = z.object({
+  runId: IdSchema,
+  createdAt: TimestampSchema,
+  expiresAt: TimestampSchema,
+  state: z.enum(["waiting", "approved", "cancelled"]),
+  pages: z.array(PlanPreviewPageSchema),
+  profileIds: z.array(IdSchema),
+  /** Auto-check executions in the preview. */
+  checks: NonNegativeIntSchema,
+  /** Execution keys kept by an approval; null while waiting and after a cancellation. */
+  approvedExecutionKeys: z.array(IdSchema).nullable(),
+  decidedAt: TimestampSchema.nullable(),
+});
+export type PlanPreview = z.infer<typeof PlanPreviewSchema>;
 
 // ---------------------------------------------------------------------------
 // Capacity
@@ -2263,6 +2328,8 @@ export const RunnerCommandSchema = z.enum([
   "plan validate",
   "plan render",
   "plan compile",
+  "plan preview",
+  "plan decide",
   "fix record",
   "scenario visited",
   "repro run",
@@ -2341,6 +2408,10 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     visionUrl: VisionUrlSchema.nullable().optional(),
     /** Why there is no vision URL; null or absent when vision is available. */
     visionUnavailableReason: VisionUnavailableReasonSchema.nullable().optional(),
+    /** Optional cap on routes the map crawl visits (1-50). */
+    maxPages: z.number().int().min(1).max(50).optional(),
+    /** Profiles the generated auto-checks may use; absent means both. */
+    autoCheckProfiles: z.array(z.enum(["desktop-baseline", "mobile-layout"])).min(1).optional(),
     })
     .refine((request) => request.targetMode === "public" ? request.mode === "report-only" :
       request.startCommand.length > 0 && (request.startCommand.includes("{port}") || request.declaresPortEnv === true), {
@@ -2364,7 +2435,10 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
   z.object({
     command: z.literal("capacity calibrate"),
     ...runScoped,
+    /** Fixture id in fixture mode; `public-read-only` marks the read-only live-site calibration. */
     fixtureId: IdSchema,
+    /** Absent means `fixture`, the declared disposable fixture. `public-read-only` needs a public target with no fixture. */
+    target: z.enum(["fixture", "public-read-only"]).optional(),
     requestedCeiling: z.number().int().min(1).max(50),
     budgets: CapacityBudgetsSchema,
     /** Ignore the 24-hour per-machine capacity cache and measure again. */
@@ -2435,6 +2509,16 @@ export const RunnerRequestSchema = z.discriminatedUnion("command", [
     bugNote: BugNoteBodySchema.extend({ severity: SeveritySchema, area: IdSchema }).optional(),
   }),
   z.object({ command: z.literal("plan compile"), ...runScoped, tests: z.array(HandTestFileSchema) }),
+  z.object({ command: z.literal("plan preview"), ...runScoped }),
+  z.object({
+    command: z.literal("plan decide"),
+    ...runScoped,
+    decision: z.enum(["approve", "cancel"]),
+    /** Pathnames to keep; absent keeps every page. Hand-written executions are always kept. */
+    pages: z.array(z.string().min(1)).optional(),
+    /** Profile ids to keep; absent keeps every profile. */
+    profileIds: z.array(IdSchema).optional(),
+  }),
   z
     .object({
       command: z.literal("fix record"),
@@ -2590,6 +2674,8 @@ export const RunnerResponseSchema = z.discriminatedUnion("command", [
   responseFor("plan validate", PlanValidationResultSchema),
   responseFor("plan render", z.object({ path: IdSchema })),
   responseFor("plan compile", z.object({ planPath: IdSchema, executionKeys: z.array(IdSchema) })),
+  responseFor("plan preview", z.object({ preview: PlanPreviewSchema })),
+  responseFor("plan decide", z.object({ preview: PlanPreviewSchema, keptExecutionKeys: z.array(IdSchema) })),
   responseFor("fix record", z.object({ bugId: IdSchema, outcome: FixOutcomeSchema })),
   responseFor("scenario visited", ScenarioVisitedResultSchema),
   responseFor("repro run", z.object({ result: ReproResultSchema })),

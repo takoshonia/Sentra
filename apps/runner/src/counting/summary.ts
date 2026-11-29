@@ -5,6 +5,8 @@ import type {
   CostCoverage,
   Engine,
   FindingStatus,
+  IssueGroup,
+  IssueInput,
   PlanExecution,
   ProfileRef,
   ReproResult,
@@ -14,7 +16,7 @@ import type {
   TriageResult,
   VerifyResult,
 } from "@sentra/contracts";
-import { plannedPhases } from "@sentra/contracts";
+import { groupIssues, plannedPhases } from "@sentra/contracts";
 import type { BugNoteRecord } from "./bug-notes";
 import { PRIORITY_BY_SEVERITY } from "./bug-notes";
 import { absoluteEvidencePath } from "./read-run";
@@ -87,6 +89,8 @@ export interface RunSummary {
   verifiedBugIds: string[];
   cost: CostCoverage;
   problems: ReadProblem[];
+  /** Distinct customer-facing problems behind the FAIL executions, grouped by message. */
+  problemGroups: IssueGroup[];
 }
 
 export function profileRefOf({ profile }: { profile: Pick<BrowserProfile, "id" | "revision" | "resolvedHash"> }): ProfileRef {
@@ -196,6 +200,39 @@ function buildConfirmed({ model, executions, problems }: ConfirmedParams): Confi
 
 export function bugNumber({ bugId }: { bugId: string }): number {
   return Number(bugId.replace(/^\D+/, "")) || 0;
+}
+
+interface ProblemGroupParams {
+  executions: readonly ExecutionOutcome[];
+  planExecutions: readonly PlanExecution[];
+}
+
+function pageOf({ execution }: { execution: PlanExecution }): string {
+  if (execution.autoCheck !== undefined) {
+    try {
+      return new URL(execution.autoCheck.url).pathname;
+    } catch {
+      // A plan that passed the schema always carries a valid URL; the flow name stays readable.
+    }
+  }
+  return execution.flow;
+}
+
+/** The FAIL executions as customer-facing problems: one group per message, whatever the page count. */
+function buildProblemGroups({ executions, planExecutions }: ProblemGroupParams): IssueGroup[] {
+  const planByKey = new Map(planExecutions.map((execution) => [execution.executionKey, execution]));
+  const issues: IssueInput[] = executions
+    .filter((execution) => execution.status === "FAIL")
+    .map((execution) => {
+      const planned = planByKey.get(execution.executionKey);
+      return {
+        executionKey: execution.executionKey,
+        page: planned === undefined ? execution.flow : pageOf({ execution: planned }),
+        profileId: planned?.profile.id ?? execution.profile.id,
+        observed: execution.observed,
+      };
+    });
+  return groupIssues({ issues });
 }
 
 /** Equal script errors are never evidence: only valid `bug-present` attempts reproduce a defect. */
@@ -343,6 +380,7 @@ export function summarizeRun({ model }: { model: RunModel }): RunSummary {
     verifiedBugIds,
     cost: buildCost({ model }),
     problems,
+    problemGroups: buildProblemGroups({ executions: built.executions, planExecutions: built.plan }),
   };
 }
 

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
-import { crawlLimitsFor, crawlWorkersFor, PUBLIC_CRAWL_WORKERS } from "./crawl";
+import { crawlLimitsFor, crawlLimitsWith, crawlWorkersFor, PUBLIC_CRAWL_WORKERS } from "./crawl";
 
 describe("crawl limits per target", () => {
   it("caps a public site at 20 pages and depth 2", () => {
@@ -9,6 +9,13 @@ describe("crawl limits per target", () => {
 
   it("keeps the full 50-page, depth-3 budget for a local run", () => {
     assert.deepEqual(crawlLimitsFor("local"), { maxPages: 50, maxDepth: 3 });
+  });
+
+  it("lets a run lower the page cap but never raise the target's own limit", () => {
+    assert.deepEqual(crawlLimitsWith({ limits: crawlLimitsFor("local"), maxPages: 5 }), { maxPages: 5, maxDepth: 3 });
+    assert.deepEqual(crawlLimitsWith({ limits: crawlLimitsFor("public"), maxPages: 50 }), { maxPages: 20, maxDepth: 2 });
+    assert.deepEqual(crawlLimitsWith({ limits: crawlLimitsFor("local") }), { maxPages: 50, maxDepth: 3 });
+    assert.deepEqual(crawlLimitsWith({ limits: crawlLimitsFor("local"), maxPages: 0 }), { maxPages: 1, maxDepth: 3 });
   });
 });
 

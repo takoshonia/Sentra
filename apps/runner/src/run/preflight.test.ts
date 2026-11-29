@@ -75,11 +75,32 @@ describe("public target init rules", () => {
     assert.match(result.error.message, /report-only/);
   });
 
-  it("rejects more than two browser slots on a public target", () => {
-    const result = validateInitRequest({ request: initRequest({ ...publicBase, requestedBrowserSlots: 3 }) });
+  it("allows four browser slots on a read-only public target", () => {
+    const result = validateInitRequest({ request: initRequest({ ...publicBase, requestedBrowserSlots: 4 }) });
+    assert.ok(result.ok);
+    assert.equal(result.value.requestedBrowserSlots, 4);
+    assert.equal(result.value.allowWrites, false);
+  });
+
+  it("rejects four browser slots when a public run may write, naming the two-slot cap", () => {
+    const result = validateInitRequest({ request: initRequest({ ...publicBase, requestedBrowserSlots: 4, allowWrites: true }) });
     assert.ok(!result.ok);
     assert.equal(result.error.code, "invalid-request");
-    assert.match(result.error.message, /two browser slots/);
+    assert.match(result.error.message, /at most 2 browser slots \(writes enabled\)/);
+  });
+
+  it("allows two browser slots on a write-enabled public target", () => {
+    const result = validateInitRequest({ request: initRequest({ ...publicBase, requestedBrowserSlots: 2, allowWrites: true }) });
+    assert.ok(result.ok);
+    assert.equal(result.value.allowWrites, true);
+    assert.equal(result.value.requestedBrowserSlots, 2);
+  });
+
+  it("rejects five browser slots on a read-only public target, naming the four-slot cap", () => {
+    const result = validateInitRequest({ request: initRequest({ ...publicBase, requestedBrowserSlots: 5 }) });
+    assert.ok(!result.ok);
+    assert.equal(result.error.code, "invalid-request");
+    assert.match(result.error.message, /at most 4 browser slots \(read-only\)/);
   });
 
   it("rejects a public target that carries a start command", () => {

@@ -298,6 +298,16 @@
   .mc-plat-label { display: none; }
 }
 
+/* Hides the device label (e.g. "Mobile · 390 × 844") when the tile has no room for it. */
+@container (max-width: 360px) {
+  .mc-view-label { display: none; }
+}
+
+/* The elapsed clock is the first thing to go when a tile header gets tight: status badges stay visible. */
+@container (max-width: 300px) {
+  .mc-tile-clock { display: none; }
+}
+
 /*
   Mission Control virtual computers (screens/*): the fake storefront ("app under test"),
   console ink, platform window chrome and phone bezels. Same values in both themes:

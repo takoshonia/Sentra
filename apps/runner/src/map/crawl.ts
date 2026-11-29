@@ -20,6 +20,8 @@ export interface CrawlParams {
   profile: BrowserProfile;
   /** Parallel page workers; the caller raises the scheduler and pool to this count first. */
   workers?: number;
+  /** The caller's page cap; the target's own limit still wins when it is lower. */
+  maxPages?: number | undefined;
 }
 interface QueueEntry extends CrawlPage { kind: "page" | "sitemap" }
 interface DocumentLinks { links: string[]; sitemapUrls: string[]; sitemapIndexes: string[]; sitemap: boolean; clipped: boolean }
@@ -35,6 +37,18 @@ class MapEvidenceError extends Error {}
 /** A public site is not the developer's disposable fixture: fewer pages, shallower, never beyond depth 2. */
 export function crawlLimitsFor(targetMode: TargetMode): CrawlLimits {
   return targetMode === "public" ? { maxPages: 20, maxDepth: 2 } : { maxPages: 50, maxDepth: 3 };
+}
+
+export interface CrawlLimitsWithParams {
+  limits: CrawlLimits;
+  /** A caller's own page cap; never raises the target's limit. */
+  maxPages?: number | undefined;
+}
+
+/** The target's limits, tightened by a requested page cap. */
+export function crawlLimitsWith({ limits, maxPages }: CrawlLimitsWithParams): CrawlLimits {
+  if (maxPages === undefined) return limits;
+  return { ...limits, maxPages: Math.max(1, Math.min(limits.maxPages, Math.floor(maxPages))) };
 }
 
 /** Public crawling always runs 4 workers; a local run never exceeds its effective slots or 4. */
@@ -54,8 +68,8 @@ export function canonicalCrawlUrl({ href, baseUrl, origin }: CanonicalCrawlUrlPa
 }
 
 /** Navigation/evidence is exclusively through P4. DOM inspection here is passive, never an action. */
-export async function crawlApp({ run, sessions, executor, profile, workers }: CrawlParams): Promise<CrawlResult> {
-  const limits = crawlLimitsFor(run.config.targetMode);
+export async function crawlApp({ run, sessions, executor, profile, workers, maxPages }: CrawlParams): Promise<CrawlResult> {
+  const limits = crawlLimitsWith({ limits: crawlLimitsFor(run.config.targetMode), maxPages: maxPages ?? run.config.maxPages });
   const workerCount = Math.max(1, Math.floor(workers ?? crawlWorkersFor({ targetMode: run.config.targetMode, effectiveSlots: run.scheduler.stats().effectiveSlots })));
   const origin = new URL(run.config.appUrl).origin;
   const startUrl = canonicalCrawlUrl({ href: run.config.appUrl, baseUrl: run.config.appUrl, origin });

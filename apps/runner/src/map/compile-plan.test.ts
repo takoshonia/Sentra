@@ -64,6 +64,7 @@ interface RunConfigOverrides {
   portBinding?: RunConfig["portBinding"];
   mode?: RunConfig["mode"];
   requestedBrowserSlots?: number;
+  autoCheckProfiles?: RunConfig["autoCheckProfiles"];
 }
 
 /** A live-site run: report-only, no start command, external binding, at most two slots. */
@@ -287,6 +288,32 @@ describe("auto-checks when no hand test applies", () => {
     );
     assert.equal(compiled.plan.executions[0]?.autoCheck, undefined);
     assert.deepEqual(compiled.plan.scenarios.map((scenario) => scenario.id), ["FN-CART"]);
+  });
+
+  it("checks only the customer types the run allows", () => {
+    const mobileOnly = compilePlan({
+      tests: [],
+      routeMap: routeMapFor({ paths: ["/", "/cart"] }),
+      config: runConfig({ autoCheckProfiles: ["mobile-layout"] }),
+      profiles: profilesDocument(),
+    });
+    assert.ok(mobileOnly.ok, mobileOnly.ok ? "" : mobileOnly.message);
+    assert.deepEqual(
+      mobileOnly.plan.executions.map((execution) => execution.executionKey),
+      ["FN-PAGE-1-ML", "FN-PAGE-2-ML"],
+    );
+
+    const desktopOnly = compilePlan({
+      tests: [],
+      routeMap: routeMapFor({ paths: ["/"] }),
+      config: runConfig({ autoCheckProfiles: ["desktop-baseline"] }),
+      profiles: profilesDocument(),
+    });
+    assert.ok(desktopOnly.ok, desktopOnly.ok ? "" : desktopOnly.message);
+    assert.deepEqual(
+      desktopOnly.plan.executions.map((execution) => execution.executionKey),
+      ["FN-PAGE-1-DB"],
+    );
   });
 
   it("stops at 20 routes in route-map order", () => {

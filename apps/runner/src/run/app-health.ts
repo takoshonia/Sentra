@@ -55,6 +55,50 @@ export function substitutePort({ command, port }: { command: string; port: numbe
   return command.split("{port}").join(String(port));
 }
 
+/** `PORT=4100`, `--port 4100`, `--port=4100` and `-p 4100`; `{port}` never matches. */
+const PORT_ENV_ASSIGNMENT = /(?:^|\s)PORT=(\d{1,5})(?=\s|$)/;
+const PORT_FLAG = /(?:^|\s)--port(?:=|\s+)(\d{1,5})(?=\s|$)/;
+const SHORT_PORT_FLAG = /(?:^|\s)-p\s+(\d{1,5})(?=\s|$)/;
+
+function toTcpPort({ text }: { text: string }): number | null {
+  const port = Number(text);
+  return Number.isInteger(port) && port > 0 && port <= 65_535 ? port : null;
+}
+
+/**
+ * The TCP port a start command pins itself (`PORT=4100 react-scripts start`, `vite --port 4100`,
+ * `next dev -p 4100`). Null when the command takes the port Sentra assigns. Call it on the template,
+ * before `{port}` is substituted: the assigned port is not a pin.
+ */
+export function pinnedPortFromCommand({ command }: { command: string }): number | null {
+  for (const pattern of [PORT_ENV_ASSIGNMENT, PORT_FLAG, SHORT_PORT_FLAG]) {
+    const match = pattern.exec(command);
+    const port = match === null || match[1] === undefined ? null : toTcpPort({ text: match[1] });
+    if (port !== null) {
+      return port;
+    }
+  }
+  return null;
+}
+
+/**
+ * Listening TCP ports from `lsof -nP -iTCP -sTCP:LISTEN` output, deduplicated and sorted. Only the
+ * `NAME` column matters: `127.0.0.1:4100`, `*:4100`, `[::1]:4100`, optionally followed by `(LISTEN)`.
+ */
+export function parseLsofListeningPorts({ text }: { text: string }): number[] {
+  const ports = new Set<number>();
+  for (const line of text.split(/\r?\n/)) {
+    for (const field of line.trim().split(/\s+/)) {
+      const match = /:(\d{1,5})\)?$/.exec(field);
+      const port = match === null || match[1] === undefined ? null : toTcpPort({ text: match[1] });
+      if (port !== null) {
+        ports.add(port);
+      }
+    }
+  }
+  return [...ports].sort((left, right) => left - right);
+}
+
 export async function findFreePort(): Promise<number> {
   return new Promise<number>((resolve, reject) => {
     const server = createServer();

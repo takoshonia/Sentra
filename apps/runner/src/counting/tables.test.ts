@@ -182,6 +182,13 @@ describe("full run (confirmed + flaky + inconclusive)", () => {
     assert.ok(failedKeys.includes("VS-FILT-ML"));
   });
 
+  it("groups failed executions into problems with a page count, not one row per execution", () => {
+    const final = renderTable({ summary, phase: "final" });
+    assert.match(final, /Problems: 5/);
+    assert.match(final, /\| Problem \| Customer types \| Pages \|/);
+    assert.match(final, /\| Two orders created after a double click \| Desktop \| 1 \|/);
+  });
+
   it("triage table has the PRD columns and scenario keys without severity for flaky/inconclusive rows", () => {
     const table = renderTable({ summary, phase: "triage" });
     assert.match(table, /\| ID \| Severity \| Title \| Location \| Agent \| Status \|/);

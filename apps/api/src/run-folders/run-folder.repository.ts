@@ -2,6 +2,7 @@ import { open, readFile, readdir, realpath, stat } from "node:fs/promises";
 import { join, resolve, sep } from "node:path";
 import {
   FixRecordSchema,
+  PlanPreviewSchema,
   RunMetricsSchema,
   RunResourcesSchema,
   RunRecordSchema,
@@ -9,7 +10,7 @@ import {
   TriageFileSchema,
   VerifyResultSchema,
 } from "@sentra/contracts";
-import type { Agent, FindingRow, FixRecord, RunMetrics, RunRecord, RunResources, ScenarioPlan, TriageResult, VerifyState } from "@sentra/contracts";
+import type { Agent, FindingRow, FixRecord, PlanPreview, RunMetrics, RunRecord, RunResources, ScenarioPlan, TriageResult, VerifyState } from "@sentra/contracts";
 import { parseBugNoteMarkdown, parseFindingsMarkdown } from "./run-folder.parsers";
 import type { ParsedBugNote } from "./run-folder.parsers";
 import { isValidRunId } from "./run-id";
@@ -141,6 +142,12 @@ export class RunFolderRepository {
   async readPlan({ runId }: RunIdParams): Promise<ScenarioPlan | null> {
     const folder = this.runFolder(runId);
     return folder === null ? null : this.readJson({ path: join(folder, "plan.json"), schema: ScenarioPlanSchema });
+  }
+
+  /** The auto-check plan preview, while or after the run pauses for approval. */
+  async readPreview({ runId }: RunIdParams): Promise<PlanPreview | null> {
+    const folder = this.runFolder(runId);
+    return folder === null ? null : this.readJson({ path: join(folder, "preview.json"), schema: PlanPreviewSchema });
   }
 
   async readResources({ runId }: RunIdParams): Promise<RunResources | null> {

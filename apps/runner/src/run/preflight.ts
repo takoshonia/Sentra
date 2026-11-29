@@ -8,7 +8,7 @@ import type {
   RunnerRequest,
   TargetMode,
 } from "@sentra/contracts";
-import { allowsTargetHost } from "@sentra/contracts";
+import { allowsTargetHost, publicSlotCap } from "@sentra/contracts";
 import { assessProfile, listBuiltInProfiles, SUPPORTED_ENGINES } from "../browser/profiles";
 import type { ProfileAssessment } from "../browser/profiles";
 import { resolveRunLimits } from "./limits";
@@ -35,6 +35,10 @@ export interface ValidatedInit {
   limits: RunLimits;
   declaresPortEnv: boolean;
   headed: boolean;
+  /** Optional crawl cap from `run init`; absent keeps the target's own limit. */
+  maxPages: number | undefined;
+  /** Profiles the generated auto-checks may use; undefined means both. */
+  autoCheckProfiles: Array<"desktop-baseline" | "mobile-layout"> | undefined;
 }
 
 export type ValidateInitResult = { ok: true; value: ValidatedInit } | Failure;
@@ -53,8 +57,13 @@ export function validateInitRequest({ request }: { request: RunInitRequest }): V
     if (request.mode !== "report-only") {
       return failure({ code: "invalid-request", message: "public targets start no app and run no fixes: mode must be report-only" });
     }
-    if ((request.requestedBrowserSlots ?? 1) > 2) {
-      return failure({ code: "invalid-request", message: "a public target runs at most two browser slots; raise it only for a local run" });
+    const allowWrites = request.allowWrites === true;
+    const slotCap = publicSlotCap({ allowWrites });
+    if ((request.requestedBrowserSlots ?? 1) > slotCap) {
+      return failure({
+        code: "invalid-request",
+        message: `a public target runs at most ${slotCap} browser slots (${allowWrites ? "writes enabled" : "read-only"}); raise it only for a local run`,
+      });
     }
     if (request.startCommand !== "") {
       return failure({ code: "invalid-request", message: "a public target is already running: startCommand must be empty" });
@@ -101,6 +110,8 @@ export function validateInitRequest({ request }: { request: RunInitRequest }): V
       limits,
       declaresPortEnv: request.declaresPortEnv === true,
       headed: request.headed === true,
+      maxPages: request.maxPages,
+      autoCheckProfiles: request.autoCheckProfiles,
     },
   };
 }

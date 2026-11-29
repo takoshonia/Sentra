@@ -7,7 +7,7 @@ import { serveStatic } from "@hono/node-server/serve-static";
 import { Hono } from "hono";
 import { createApp } from "@sentra/api/public";
 import { DEFAULT_RUNNER_PORT, findFreePort, startRunnerServer } from "@sentra/runner/public";
-import { createLocalRunController } from "./local-run.controller";
+import { createLocalPlanController, createLocalRunController } from "./local-run.controller";
 import type { StartLocalRunParams } from "./local-run.controller";
 
 /**
@@ -65,6 +65,8 @@ interface IsApiPathParams {
 
 interface DashboardAppParams {
   dashboardDir: string;
+  /** The runner daemon this stack started; the plan decision endpoint proxies to it. */
+  runnerPort: number;
   startRun?: (params: StartLocalRunParams) => Promise<void>;
 }
 
@@ -107,11 +109,12 @@ function isApiPath({ path }: IsApiPathParams): boolean {
 }
 
 /** `/api/*` is the API; every other path is a file of the built dashboard, falling back to `index.html`. */
-function createDashboardApp({ dashboardDir, startRun }: DashboardAppParams): Hono {
+function createDashboardApp({ dashboardDir, runnerPort, startRun }: DashboardAppParams): Hono {
   const app = new Hono();
   // Mounted first: `/api/local/*` belongs to this controller, not to the API's `/api/*` routes.
   if (startRun !== undefined) {
     app.route("/api/local", createLocalRunController({ startRun }));
+    app.route("/api/local", createLocalPlanController({ runnerPort }));
   }
   app.route("/api", createApp());
   app.use("*", serveStatic({ root: dashboardDir }));
@@ -161,7 +164,7 @@ export async function startLocalStack({
     process.env.SENTRA_REPO = repoPath;
     const dashboardPort = await choosePort({ preferred: preferredDashboardPort });
     dashboardServer = await listenDashboard({
-      app: createDashboardApp({ dashboardDir, startRun }),
+      app: createDashboardApp({ dashboardDir, runnerPort, startRun }),
       port: dashboardPort,
     });
     dashboardUrl = `http://${LOOPBACK_HOST}:${dashboardPort}/`;

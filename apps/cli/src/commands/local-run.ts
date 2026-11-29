@@ -2,30 +2,29 @@ import { spawn, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { createInterface } from "node:readline/promises";
-import { parseFindingsMarkdown } from "@sentra/api/public";
 import {
   BOT_PROTECTION_MESSAGE,
-  BuiltInProfileIdSchema,
-  CUSTOMER_TYPE_LABELS,
   CliConfigSchema,
   HandTestFileSchema,
-  ScenarioPlanSchema,
   TargetUrlSchema,
   formatLiveSiteLabel,
   targetModeForUrl,
 } from "@sentra/contracts";
-import type { CliConfig, FindingRow, HandTestFile, TargetMode } from "@sentra/contracts";
-import { IS_WINDOWS, fileOpenerCommand, findFreePort, substitutePort } from "@sentra/runner/public";
+import type { CliConfig, HandTestFile, TargetMode } from "@sentra/contracts";
+import { IS_WINDOWS, fileOpenerCommand, findFreePort, pinnedPortFromCommand, substitutePort } from "@sentra/runner/public";
 import { runHandTests } from "@sentra/runner/test-command";
 import { startApp } from "../app/start-app";
 import type { StartedApp } from "../app/start-app";
 import { ensureBrowser } from "../browser/ensure-browser";
+import { resolveSlots, SLOTS_ENV } from "../cli-args";
+import type { CliProfileId } from "../cli-args";
 import { detectApp } from "../detect/detect-app";
 import { startLocalStack } from "../serve/local-stack";
 import type { LocalStack } from "../serve/local-stack";
 import type { StartLocalRunParams } from "../serve/local-run.controller";
 import { ensureVision, healingHintLine, readHealingGaps } from "../vision/ensure-vision";
 import { checkFirstLoad, isInteractiveTerminal, resolveOwnership } from "./live-site";
+import { exitCodeFor, printRunResults, readRunResults } from "./run-results";
 
 /**
  * The one-command local run: no cloud and no model. It loads `sentra.config.json`, detects and starts
@@ -38,14 +37,11 @@ import { checkFirstLoad, isInteractiveTerminal, resolveOwnership } from "./live-
 const CONFIG_FILE = "sentra.config.json";
 const DASHBOARD_FOLDER = "dashboard";
 const RUN_NAME_PREFIX = "local-";
-const REQUESTED_SLOTS = 4;
-/** A live site is shared: never open more than two browser sessions against it. */
-const PUBLIC_SLOTS = 2;
-const MAX_OBSERVED_CHARS = 120;
 /** Recorded by `run init` when the app already runs: report-only runs never execute it. */
 const PLACEHOLDER_START_COMMAND = "echo {port}";
 const REPORT_NOT_BUILT = "Report: not built (Python 3 missing); results are in the run folder above";
 const KEEP_OPEN_MESSAGE = "Dashboard stays open. Press Ctrl-C to stop.";
+const CANCELLED_MESSAGE = "Run cancelled in the dashboard.";
 const NEEDS_GIT_MESSAGE = "Sentra needs a git repository. Run git init first.";
 const INVALID_URL_MESSAGE = "Target URL must be an absolute HTTP(S) URL without embedded credentials:";
 const DECLINED_MESSAGE = "Not testing: this site's ownership was not confirmed.";
@@ -53,11 +49,17 @@ const ALLOW_WRITES_WARNING = "Warning: --allow-writes is on; this run may change
 const ROOT_ISSUE_PATH = "(root)";
 /** Same list as `scripts/start.mjs`: the app's own console receives Ctrl-C on Windows too. */
 const WINDOWS_CTRL_C_GRACE_MS = 300;
-const FINDINGS_FOLDERS = ["FN", "CH"] as const;
+const PINNED_PORT_SUFFIX = "(pinned in the start script)";
 
 export interface LocalRunArgs {
   /** Already-running app URL from `--url`; null means detect and start the app. */
   url: string | null;
+  /** `--slots`; null means `SENTRA_SLOTS` or the default. Validated to 1-8 by the parser. */
+  slots: number | null;
+  /** `--max-pages`: pages a URL run discovers and checks. Parsed, 1-50, default 20. */
+  maxPages: number;
+  /** `--profiles`: built-in profile ids to test, first-seen order. Parsed, default both. */
+  profiles: CliProfileId[];
   once: boolean;
   headed: boolean;
   /** Open the dashboard in the default browser when one is served. Defaults to true. */
@@ -95,27 +97,6 @@ export type LoadRepoTestsResult =
   | { kind: "ok"; tests: HandTestFile[]; skippedTestNames: string[] }
   | { kind: "failed"; message: string };
 
-export interface RunFailure {
-  executionKey: string;
-  /** Plain customer type of the execution's profile; null when the key is not in the plan. */
-  customerTypeLabel: string | null;
-  observed: string;
-}
-
-export interface RunResults {
-  /** Distinct profile ids across the plan's executions. */
-  customerTypeCount: number;
-  /** Planned executions. */
-  checkCount: number;
-  /** Findings rows that actually ran: everything but BLOCKED and SKIPPED. */
-  executedCount: number;
-  failures: RunFailure[];
-}
-
-export type ReadRunResultsResult =
-  | { kind: "ok"; results: RunResults }
-  | { kind: "failed"; message: string };
-
 export interface TestsForRunParams {
   /** The repository's own tests, empty when it has none. */
   tests: HandTestFile[];
@@ -147,18 +128,6 @@ export interface RunScopeParams {
 
 export type RunScope = { kind: "ok"; repoPath: string } | { kind: "needs-git" };
 
-interface CustomerTypeLabelParams {
-  profileId: string;
-}
-
-interface ReadFindingsParams {
-  runFolder: string;
-}
-
-interface PrintRunResultsParams {
-  results: RunResults;
-}
-
 interface OpenDashboardParams {
   url: string;
 }
@@ -175,11 +144,6 @@ interface StopEverythingParams {
   stack: LocalStack | null;
   /** Stops the local vision server; null when none started. */
   visionStop: (() => Promise<void>) | null;
-}
-
-interface ExitCodeParams {
-  results: RunResults;
-  failOnProblems: boolean;
 }
 
 function messageOf(error: unknown): string {
@@ -275,97 +239,6 @@ export function loadRepoTests({ repoPath, testsDir, profiles }: LoadRepoTestsPar
     tests.push({ ...parsed.data, profiles: selected });
   }
   return { kind: "ok", tests, skippedTestNames };
-}
-
-function customerTypeLabel({ profileId }: CustomerTypeLabelParams): string | null {
-  const parsed = BuiltInProfileIdSchema.safeParse(profileId);
-  return parsed.success ? CUSTOMER_TYPE_LABELS[parsed.data] : null;
-}
-
-function readFindings({ runFolder }: ReadFindingsParams): FindingRow[] {
-  const rows: FindingRow[] = [];
-  for (const folder of FINDINGS_FOLDERS) {
-    const path = join(runFolder, folder, "findings.md");
-    if (!existsSync(path)) {
-      continue;
-    }
-    const parsed = parseFindingsMarkdown({ text: readFileSync(path, "utf8") });
-    if (parsed.status === "ok") {
-      rows.push(...parsed.value);
-    }
-  }
-  return rows;
-}
-
-/**
- * Counts of one finished run: customer types and checks from `plan.json`, problems from the FAIL rows
- * of the functional and chaos findings. Every FAIL row keeps the customer type of its execution.
- */
-export function readRunResults({ runFolder }: { runFolder: string }): ReadRunResultsResult {
-  const planPath = join(runFolder, "plan.json");
-  if (!existsSync(planPath)) {
-    return { kind: "failed", message: `${planPath}: not found` };
-  }
-  let raw: unknown;
-  try {
-    raw = JSON.parse(readFileSync(planPath, "utf8"));
-  } catch (error) {
-    return { kind: "failed", message: `${planPath}: ${messageOf(error)}` };
-  }
-  const plan = ScenarioPlanSchema.safeParse(raw);
-  if (!plan.success) {
-    const issue = plan.error.issues[0];
-    const issuePath = issue?.path.join(".") || ROOT_ISSUE_PATH;
-    return { kind: "failed", message: `${planPath}: ${issuePath} ${issue?.message ?? "invalid plan"}` };
-  }
-
-  const labelByKey = new Map(
-    plan.data.executions.map((execution) => [execution.executionKey, customerTypeLabel({ profileId: execution.profile.id })]),
-  );
-  const rows = readFindings({ runFolder });
-  const failures: RunFailure[] = rows
-    .filter((row) => row.status === "FAIL")
-    .map((row) => ({
-      executionKey: row.scenarioKey,
-      customerTypeLabel: labelByKey.get(row.scenarioKey) ?? null,
-      observed: row.observed,
-    }));
-
-  return {
-    kind: "ok",
-    results: {
-      customerTypeCount: new Set(plan.data.executions.map((execution) => execution.profile.id)).size,
-      checkCount: plan.data.executions.length,
-      executedCount: rows.filter((row) => row.status !== "BLOCKED" && row.status !== "SKIPPED").length,
-      failures,
-    },
-  };
-}
-
-function plural({ count, noun }: { count: number; noun: string }): string {
-  return `${count} ${noun}${count === 1 ? "" : "s"}`;
-}
-
-function printRunResults({ results }: PrintRunResultsParams): void {
-  const problems = results.failures.length === 0 ? "no problems" : plural({ count: results.failures.length, noun: "problem" });
-  if (results.checkCount === 0) {
-    console.log("No checks ran: no checks for this site");
-  } else if (results.executedCount === 0) {
-    console.log(`No checks ran: all ${results.checkCount} planned checks were blocked or skipped`);
-  } else {
-    console.log(
-      `Tested as ${plural({ count: results.customerTypeCount, noun: "customer type" })}: ${plural({ count: results.checkCount, noun: "check" })}, ${problems}`,
-    );
-  }
-  for (const failure of results.failures) {
-    const label = failure.customerTypeLabel ?? "unknown customer type";
-    const observed = failure.observed.length > MAX_OBSERVED_CHARS ? failure.observed.slice(0, MAX_OBSERVED_CHARS) : failure.observed;
-    console.log(`  FAIL ${label}: ${failure.executionKey}: ${observed}`);
-  }
-}
-
-function exitCodeFor({ results, failOnProblems }: ExitCodeParams): number {
-  return results.failures.length > 0 && failOnProblems ? 1 : 0;
 }
 
 function localRunName(): string {
@@ -492,6 +365,18 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
   }
   const targetMode: TargetMode = givenUrl === null ? "local" : targetModeForUrl(givenUrl);
 
+  const slots = resolveSlots({
+    flag: args.slots,
+    env: process.env[SLOTS_ENV],
+    publicRun: targetMode === "public",
+    allowWrites: args.allowWrites,
+  });
+  if (slots.kind === "error") {
+    console.error(slots.message);
+    return 2;
+  }
+  const requestedSlots = slots.resolution.slots;
+
   const scope = runScopeFor({ gitRoot, cwd, targetMode });
   if (scope.kind === "needs-git") {
     console.error(NEEDS_GIT_MESSAGE);
@@ -529,6 +414,10 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       throw new Error(dashboardConfig.message);
     }
     const runConfig = dashboardConfig.config;
+    const runSlots = resolveSlots({ flag: args.slots, env: process.env[SLOTS_ENV], publicRun: mode === "public", allowWrites: false });
+    if (runSlots.kind === "error") {
+      throw new Error(runSlots.message);
+    }
     const loaded = loadRepoTests({ repoPath, testsDir: runConfig.testsDir, profiles: runConfig.profiles });
     if (loaded.kind === "failed") {
       throw new Error(loaded.message);
@@ -544,7 +433,7 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       repoPath,
       name: `dashboard-${Date.now().toString(36)}`,
       startCommand: mode === "public" ? "" : (runConfig.startCommand ?? PLACEHOLDER_START_COMMAND),
-      requestedSlots: mode === "public" ? PUBLIC_SLOTS : REQUESTED_SLOTS,
+      requestedSlots: runSlots.resolution.slots,
       headed: args.headed,
       recalibrate: false,
       printDemoHints: false,
@@ -553,11 +442,19 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       visionUnavailableReason: "off",
       targetMode: mode,
       allowWrites: false,
+      maxPages: args.maxPages,
+      autoCheckProfiles: args.profiles,
+      // The request came from the dashboard, so the preview has a screen to be decided on.
+      waitForPreview: true,
     });
     if (run.kind === "failed") {
       throw new Error(`[${run.code}] ${run.message}`);
     }
     console.log(`Run folder: ${run.runFolder}`);
+    if (run.kind === "cancelled") {
+      console.log(CANCELLED_MESSAGE);
+      return;
+    }
     if (run.totalsLine !== null) {
       console.log(run.totalsLine);
     }
@@ -574,7 +471,8 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
         console.error(detection.hint);
         return 2;
       }
-      const port = await findFreePort();
+      const pinned = pinnedPortFromCommand({ command: detection.app.startCommandTemplate });
+      const port = pinned ?? (await findFreePort());
       const command = substitutePort({ command: detection.app.startCommandTemplate, port });
       console.log(`Detected ${detection.app.framework} app, starting \`${command}\` on port ${port}`);
       for (const warning of detection.app.warnings) {
@@ -601,6 +499,9 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       appUrl = started.url;
       startCommand = detection.app.startCommandTemplate;
       declaresPortEnv = detection.app.portBinding === "env";
+      if (started.pinnedPort) {
+        console.log(`App started on port ${started.port} ${PINNED_PORT_SUFFIX}`);
+      }
     }
 
     const browser = await ensureBrowser({ log: (message) => console.log(message) });
@@ -656,7 +557,7 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       repoPath,
       name: localRunName(),
       startCommand,
-      requestedSlots: targetMode === "public" ? PUBLIC_SLOTS : REQUESTED_SLOTS,
+      requestedSlots,
       headed: args.headed,
       recalibrate: args.recalibrate,
       targetMode,
@@ -666,10 +567,18 @@ export async function runLocal({ cwd, args, assetsDir }: RunLocalParams): Promis
       dashboardUrl: stack.dashboardUrl,
       visionUrl: vision.kind === "ready" ? vision.url : null,
       visionUnavailableReason: vision.kind === "ready" ? null : vision.reason,
+      maxPages: args.maxPages,
+      autoCheckProfiles: args.profiles,
+      // Only a served dashboard can decide; `--once` and a missing bundle run straight through.
+      waitForPreview: stack.dashboardUrl !== null && !args.once,
     });
     if (run.kind === "failed") {
       console.error(`[${run.code}] ${run.message}`);
       return 2;
+    }
+    if (run.kind === "cancelled") {
+      console.log(CANCELLED_MESSAGE);
+      return 0;
     }
 
     const read = readRunResults({ runFolder: run.runFolder });

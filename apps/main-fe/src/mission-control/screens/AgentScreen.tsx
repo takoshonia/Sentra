@@ -25,6 +25,10 @@ export interface AgentScreenProps {
   /** 0–100. */
   progress?: number;
   findings?: number;
+  /** Small device label next to the title, e.g. "Mobile · 390 × 844". */
+  viewLabel?: string;
+  /** Status badges and controls at the end of the header, after the elapsed clock. */
+  headerRight?: ReactNode;
   expanded?: boolean;
   /** Stretch to the parent's height instead of keeping the desk's aspect ratio. */
   fill?: boolean;
@@ -88,6 +92,8 @@ export function AgentScreen({
   elapsed,
   progress,
   findings = 0,
+  viewLabel,
+  headerRight,
   expanded = false,
   fill = false,
   selected = false,
@@ -128,6 +134,9 @@ export function AgentScreen({
         >
           {name ?? AGENT_NAMES[agent]}
         </span>
+        {viewLabel ? (
+          <span className="mc-view-label flex-none font-mono text-[10.5px] leading-none whitespace-nowrap text-tertiary">{viewLabel}</span>
+        ) : null}
         <PlatformChip platform={resolvedPlatform} full={expanded} />
         <span className="flex-1" />
         {findings > 0 ? (
@@ -136,7 +145,8 @@ export function AgentScreen({
             {findings}
           </span>
         ) : null}
-        {elapsed ? <span className="flex-none font-mono text-[11px] leading-none text-tertiary tabular-nums">{elapsed}</span> : null}
+        {headerRight ? <div className="flex flex-none items-center gap-[6px]">{headerRight}</div> : null}
+        {elapsed ? <span className="mc-tile-clock flex-none font-mono text-[11px] leading-none text-tertiary tabular-nums">{elapsed}</span> : null}
         {onExpand ? (
           <IconButton icon={expanded ? "minimize-2" : "maximize-2"} label={expanded ? "Collapse" : "Expand"} size="sm" onClick={handleExpand} />
         ) : (

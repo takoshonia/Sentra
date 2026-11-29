@@ -1,7 +1,7 @@
-import { existsSync, lstatSync, mkdirSync, readdirSync, readlinkSync } from "node:fs";
+import { existsSync, lstatSync, mkdirSync, readdirSync } from "node:fs";
 import { dirname, join, posix, relative, resolve, sep } from "node:path";
 import type { RunResources } from "@sentra/contracts";
-import { canonicalPathSync, createFsLinkSync, isPathInside, normalizeFsPath, toPortablePath } from "./fs-paths";
+import { canonicalPathSync, createFsLinkSync, isPathInside, toPortablePath } from "./fs-paths";
 import { runGit } from "./git-exec";
 
 type WorktreeEntry = RunResources["worktrees"][number];
@@ -214,14 +214,4 @@ export async function linkDependencies({
     }
   }
   return { status: "linked", links: context.links };
-}
-
-/** Test/diagnostic helper: where a link in the worktree points (absolute), or null when it is not a symlink. */
-export function readLinkTarget({ linkPath }: { linkPath: string }): string | null {
-  try {
-    // Windows junctions read back as absolute (possibly `\\?\`-prefixed) paths; relative links resolve against the link.
-    return normalizeFsPath({ path: resolve(dirname(linkPath), readlinkSync(linkPath)) });
-  } catch {
-    return null;
-  }
 }

@@ -33,7 +33,7 @@ Agents never run these steps. The user runs them after P21 is merged (the hosted
    - open ports 80 and 443 in the firewall.
    Caddy obtains the certificate itself. Without a domain, a temporary `http://<box ip>:5300` works for hackathon testing only: tokens then cross the network without TLS.
 7. **Smoke test:** `curl -s https://<public url>/health` prints `{"status":"ok"}`, and `curl -s -o /dev/null -w '%{http_code}' -X POST https://<public url>/v1/runs/start` prints `401`.
-8. **CLI default:** set `DEFAULT_CLOUD_URL` (P25) to the public URL in a follow-up PR before publishing the CLI, or have users set `cloudUrl` in `sentra.config.json`.
+8. **CLI default:** set `cloudUrl` in `sentra.config.json` or `SENTRA_CLOUD_URL` explicitly; there is no built-in default.
 9. **Plans:** to move an owner to pro or team, edit `/var/lib/sentra-cloud/accounts.json` (owner id → tier). No restart is needed (the file is read per request). To change limits, edit `apps/cloud/config/plans.json` or point `SENTRA_PLANS_FILE` at a copy, then restart.
 
 ## Rollback

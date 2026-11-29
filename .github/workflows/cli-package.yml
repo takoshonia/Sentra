@@ -143,7 +143,7 @@ jobs:
           git(['add', '-A']);
           git(['-c', 'user.name=sentra', '-c', 'user.email=sentra@localhost', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'init']);
 
-          const bin = path.resolve('ci-tmp', 'install', 'node_modules', '@sentra', 'cli', 'dist', 'cli.mjs');
+          const bin = path.resolve('ci-tmp', 'install', 'node_modules/sentra-qa', 'dist', 'cli.mjs');
           if (!fs.existsSync(bin)) fail('installed bin not found at ' + bin);
           const run = spawnSync(process.execPath, [bin, '--once', '--no-open'], { cwd: appDir, encoding: 'utf8' });
           const output = (run.stdout ?? '') + (run.stderr ?? '');

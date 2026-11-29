@@ -304,11 +304,3 @@ export function assembleCapacity({ requestedBrowserSlots, now, ...rest }: Assemb
 export function writeCapacityFile({ path, capacity }: { path: string; capacity: CapacityResult }): void {
   writeJsonAtomic({ path, value: capacity });
 }
-
-export function readCapacityFile({ path }: { path: string }): CapacityResult | null {
-  try {
-    return CapacityResultSchema.parse(JSON.parse(readFileSync(path, "utf8")));
-  } catch {
-    return null;
-  }
-}

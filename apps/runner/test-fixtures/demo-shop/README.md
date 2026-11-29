@@ -62,16 +62,16 @@ Validation messages: `Enter your full name`, `Enter a valid email address`, `Ent
 
 Repro: add Oak Monitor Riser ($64.00) and Ceramic Pen Cup ($18.50), open `/cart`, subtotal `$82.50`, apply `SAVE10`. Expected total `$74.25`, observed `$82.40`. Gift card check (passes at baseline): Oak Monitor Riser alone, `/checkout`, apply gift card, total `$59.00`.
 
-## Patches (`patches/`)
+## Patches
 
-Both apply with `git apply` to a fresh `git init` copy of this folder (tested).
+The canonical patches are `scripts/demo-verify/good.diff` and `scripts/demo-verify/regression.diff`. Both apply with `git apply` to a fresh `git init` copy of this folder (tested).
 
-- `good.diff`: fixes the percent branch. Coupon `$74.25`, gift card `$59.00`.
-- `regression.diff`: collapses `applyDiscount` into the percent formula. Coupon `$74.25`, but the flat gift card now computes `cents * (100 - 500) / 100`, so the checkout total becomes `$0.00` instead of `$59.00`.
+- `scripts/demo-verify/good.diff`: fixes the percent branch. Coupon `$74.25`, gift card `$59.00`.
+- `scripts/demo-verify/regression.diff`: collapses `applyDiscount` into the percent formula. Coupon `$74.25`, but the flat gift card now computes `cents * (100 - 500) / 100`, so the checkout total becomes `$0.00` instead of `$59.00`.
 
-## `demo-tests-proposal/`
+## Tests
 
-14 hand-written tests in the `demo/tests/*.json` format (25 executions). Exactly one fails on the unpatched app: `FN-CPN` (coupon, expects `$74.25`). `FN-GIFT` guards the regression patch.
+The canonical tests are `demo/tests/*.json`: 14 hand-written tests (25 executions). Exactly one fails on the unpatched app: `FN-CPN` (coupon, expects `$74.25`). `FN-GIFT` guards the regression patch.
 
 | Test | Profiles | What |
 |---|---|---|
@@ -93,7 +93,7 @@ Both apply with `git apply` to a fresh `git init` copy of this folder (tested).
 Run (runner daemon on a spare port, copy of this folder as a git repo):
 
 ```bash
-SENTRA_RUNNER_PORT=6291 npx tsx apps/runner/src/cli.ts test apps/runner/test-fixtures/demo-shop/demo-tests-proposal/*.json \
+SENTRA_RUNNER_PORT=6291 npx tsx apps/runner/src/cli.ts test demo/tests/*.json \
   --app http://127.0.0.1:6290 --repo <git copy of this folder>
 ```
 

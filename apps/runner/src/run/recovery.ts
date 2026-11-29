@@ -1,5 +1,5 @@
 import { existsSync, readdirSync } from "node:fs";
-import { RunRecordSchema } from "@sentra/contracts";
+import { RunRecordSchema, TerminalStateSchema } from "@sentra/contracts";
 import type { RunRecord } from "@sentra/contracts";
 import { breakStaleLock, judgeLock, readLock } from "./lock";
 import type { LockRecord } from "./lock";
@@ -11,7 +11,7 @@ import { lockFileOf, readJsonFile, runPathsFor, runsDirOf, writeJsonAtomic } fro
 import { readProcessIdentity } from "./process-identity";
 import type { ProcessIdentity } from "./process-identity";
 
-const TERMINAL_PHASES: readonly string[] = ["finished", "failed", "cancelled", "timed-out"];
+const TERMINAL_PHASES: readonly string[] = TerminalStateSchema.options;
 
 export interface RecoverRepoParams {
   repoPath: string;

@@ -16,7 +16,6 @@ import type {
 } from "@sentra/contracts";
 import { plannedPhases } from "@sentra/contracts";
 import type { BugNoteRecord } from "./bug-notes";
-import { PRIORITY_BY_SEVERITY } from "./bug-notes";
 import { absoluteEvidencePath } from "./read-run";
 import type { ReadProblem, RunModel } from "./read-run";
 
@@ -360,10 +359,6 @@ export function countExecutions({ executions }: { executions: readonly Execution
   const passed = count("PASS");
   const failed = count("FAIL");
   return { planned: executions.length, run: passed + failed, passed, failed, blocked: count("BLOCKED"), skipped: count("SKIPPED") };
-}
-
-export function priorityOf({ severity }: { severity: Severity }): "high" | "medium" | "low" {
-  return PRIORITY_BY_SEVERITY[severity];
 }
 
 export interface RunnerLabelParams {

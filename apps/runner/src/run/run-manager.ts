@@ -1,5 +1,5 @@
 import { appendFileSync, existsSync } from "node:fs";
-import { NO_GIT_COMMIT, NO_GIT_STATUS, RunConfigSchema, RunRecordSchema } from "@sentra/contracts";
+import { NO_GIT_COMMIT, NO_GIT_STATUS, plannedPhases, RunConfigSchema, RunRecordSchema, TerminalStateSchema } from "@sentra/contracts";
 import type {
   ActiveRunPhase,
   BrowserProfile,
@@ -61,7 +61,7 @@ import { sampleProcessTree } from "./telemetry";
 type RequestFor<Command extends RunnerCommand> = Extract<RunnerRequest, { command: Command }>;
 type ResultFor<Command extends RunnerCommand> = Extract<RunnerResponse, { command: Command; ok: true }>["result"];
 
-const TERMINAL_PHASES: readonly string[] = ["finished", "failed", "cancelled", "timed-out"];
+const TERMINAL_PHASES: readonly string[] = TerminalStateSchema.options;
 const PRESSURE_POLL_MS = 2_000;
 const BROWSER_COMMAND = /headless_shell|chrom/i;
 
@@ -143,11 +143,6 @@ export interface SessionRunAccess {
   sessionOpened(params: { sessionId: string; lease: SlotLease }): void;
   sessionFailed(params: { lease: SlotLease }): void;
   sessionClosed(params: { sessionId: string }): void;
-}
-
-function plannedPhases({ mode }: { mode: RunConfig["mode"] }): ActiveRunPhase[] {
-  const always: ActiveRunPhase[] = ["preparing", "mapping", "testing", "triage", "reproducing"];
-  return mode === "fix" ? [...always, "fixing", "verifying", "reporting"] : [...always, "reporting"];
 }
 
 function isTerminal({ record }: { record: RunRecord }): boolean {

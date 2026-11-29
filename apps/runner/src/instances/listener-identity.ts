@@ -76,12 +76,6 @@ export async function readProcessCwd({ pid }: { pid: number }): Promise<ProcessC
   }
 }
 
-/** Current working directory of a process, or null when unknown (always null on Windows; see `readProcessCwd`). */
-export async function processCwd({ pid }: { pid: number }): Promise<string | null> {
-  const result = await readProcessCwd({ pid });
-  return result.kind === "read" ? result.cwd : null;
-}
-
 /** The owned process plus every descendant PID, from one process-table snapshot. */
 export async function ownedTreePids({ rootPid }: { rootPid: number }): Promise<number[]> {
   const rows = await readProcessTable();

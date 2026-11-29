@@ -1,5 +1,0 @@
-{
-  "repoPath": "/workspace/demo-shop",
-  "appUrl": "http://localhost:3000",
-  "startCommand": "npm run dev"
-}

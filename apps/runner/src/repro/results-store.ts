@@ -43,16 +43,3 @@ export async function readUsedAttemptIds({ path }: { path: string }): Promise<st
   }
   return ids;
 }
-
-export async function readReproResults({ path }: { path: string }): Promise<ReproResult[]> {
-  let text: string;
-  try {
-    text = await readFile(path, "utf8");
-  } catch {
-    return [];
-  }
-  return text
-    .split("\n")
-    .filter((line) => line.trim() !== "")
-    .map((line) => ReproResultSchema.parse(JSON.parse(line)));
-}

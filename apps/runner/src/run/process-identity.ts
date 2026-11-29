@@ -52,10 +52,6 @@ export function readProcessIdentity({ pid }: { pid: number }): ProcessIdentity |
   }
 }
 
-export function isSameProcess({ pid, startedAt }: { pid: number; startedAt: string }): boolean {
-  return readProcessIdentity({ pid })?.startedAt === startedAt;
-}
-
 /** `ps time` is `[[D-]HH:]MM:SS[.ff]`. */
 export function parseCpuTime(raw: string): number {
   const [dayPart, clockPart] = raw.includes("-") ? raw.split("-", 2) : [undefined, raw];

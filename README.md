@@ -1,83 +1,145 @@
-# Sentra: findings so far
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+    <img src="docs/assets/banner-light.svg" width="860" alt="Sentra: Autonomous verification for locally running web apps.">
+  </picture>
+</p>
 
-Self-hosted AI QA agent research. The architecture is replay first, the accessibility tree for normal steps, and a vision model as the fallback. Everything was measured on our own internal test app (Vite + React).
+<h1 align="center">Sentra</h1>
 
-Reports: `ml/reports/gui_eval_report.pdf` (click-grounding benchmark) · `reports/infra_report.html` (capacity + unit economics)
+<p align="center"><b>Turns failed browser checks into reproduced bugs and verified fixes.</b><br>
+It maps your local app, runs headless Chromium checks on the desktop baseline and adverse profiles, and records a screenshot at every step.<br>
+The demo proves the whole loop on a shop with one planted coupon bug. Everything runs on your machine.</p>
 
-## 1. Click grounding: can a small open model replace Sonnet?
-Eval: 164 targets on 16 held-out routes, scored by whether the click lands on the target. Training data came only from 39 separate routes.
+<p align="center">
+  <img src="https://img.shields.io/badge/node-%E2%89%A522-339933?logo=node.js&logoColor=white" alt="Requires Node 22 or newer">
+  <img src="https://img.shields.io/badge/playwright-1.65.1-2EAD33?logo=playwright&logoColor=white" alt="Pinned to Playwright 1.65.1">
+  <img src="https://img.shields.io/badge/chromium-159.0.8154.6-4285F4?logo=googlechrome&logoColor=white" alt="Pinned to Chromium 159.0.8154.6">
+  <img src="https://img.shields.io/badge/network-localhost%20only-555" alt="Services bind to localhost only">
+</p>
 
-| System | Overall | Charts/maps | Named labels | Time/step | $/1k steps |
-|---|---|---|---|---|---|
-| Sonnet 5.5 (`claude -p`, accessibility refs) | **76.8%** | **50%** | 90% | ~4 s | $44.5 |
-| Haiku 5.5 | 69.5% | — | — | ~4 s | ~$1.9 |
-| UI-Venus-1.5 8B untuned | 71.3% | 38% | 87% | 0.27 s (L40S) | ~$0.08 |
-| UI-Venus-1.5 8B tuned (LoRA) | 71.3% | 32% | 91% | 0.25 s | ~$0.08 |
-| UI-Venus-1.5 2B untuned | 67.1% | 23% | 90% | 0.08 s | ~$0.03 |
-| UI-Venus-1.5 2B tuned | 67.7% | 23% | 91% | 0.08 s | ~$0.03 |
-| Qwen3.5-4B tuned (Together) | 61% | 28% | — | Mac MLX | — |
-| Fuzzy text match (floor) | 40.2% | — | — | — | $0 |
+<p align="center"><b><a href="#quick-start">Quick start</a></b> · <a href="#how-it-works">How it works</a> · <a href="#what-the-demo-shows">Demo</a> · <a href="#research">Research</a> · <a href="#docs">Docs</a></p>
 
-- **Tuning was not worth it with this data.** The 8B moved +0.0 points (95% CI −4.9 to +4.9; 9 targets fixed, 9 broken), the 2B +0.6. The 8B got worse on charts because training used named-marker instructions while the eval uses visual, position-based ones.
-- **The systems complement each other.** A perfect router would hit 86.6%, but routing on instruction text tops out at ≤67%, so routing needs a confidence signal.
-- **Spend:** Together $8, RunPod ~$2.85.
+## How it works
 
-## 2. Pricing vs competitors
-- QA.tech: ~$1.78/run ($89/mo for 50 credits). QA Wolf: $1 per web run. Momentic: $0 / $500 per month. Octomind is reportedly shut down.
-- Ours (hybrid): **~$0.02 per 15-step run**, i.e. 20–100× cheaper per run, plus self-hosting, 15–46× faster clicks than Sonnet, and 93% of Sonnet's click accuracy (8B).
-- Weak points: charts/maps accuracy, no product yet (test authoring, maintenance, triage), and cheap inference is not a moat.
+```mermaid
+flowchart LR
+  A[map] --> B[test]
+  B --> C[finding + evidence]
+  C --> D[reproduce on clean HEAD]
+  D --> E[fix in a worktree]
+  E --> F[verify: FAIL to PASS]
+  F --> G[local HTML report]
+```
 
-## 3. Infra capacity (Contabo VPS 20: 6 vCPU, 12 GB, ~$8/mo)
-Virtual devices are Docker containers (Redroid Android + Playwright browsers). The VPS has no KVM, so VMs and microVMs can't run on it.
+| Stage | What happens | Command |
+|---|---|---|
+| Map | Crawls the local app, records routes and screenshots every page. | `npm test` |
+| Test | Runs each check on the desktop baseline first, then on the adverse profiles the test selects (the demo uses mobile and slow-connection; five profiles are built in). | `npm test` |
+| Reproduce | Replays the failure with the same engine, profile, trigger and fixture seed. | `npm run demo:verify` |
+| Verify | Applies the candidate patch in a separate git worktree, starts it on another port and reruns the affected checks. A wrong patch cannot pass. | `npm run demo:verify` |
 
-| Mode | Best level | Steps/min | p95 task time | RAM per agent | Breaks at |
-|---|---|---|---|---|---|
-| Separate contexts in one browser | 20 agents | 880 | 7.5 s | ~38 MB | stayed at 100% success to 30, but p95 = 15 s |
-| Separate Chromium processes | 13 agents | 980 | 4.2 s | ~78 MB | 30 agents (42% success) |
-| One container per agent | 13 agents | 907 | 3.8 s | ~110 MB | 20 agents (81% success) |
+The runner makes no model calls. In the full `/sentra` flow, a Claude Code session supplies testing and fix agents and calls the same deterministic runner commands.
 
-- CPU is the bottleneck, not RAM.
-- Headed browsers and continuous video both cost 35–60% of throughput. Run headless; record video only on failures.
-- Browser infrastructure costs ~$0.000001/step. **Cost is the LLM.**
+## What the demo shows
 
-## 4. Unit economics (estimate; see `step5_infra/analyze.py` for assumptions)
-| Setup | $/15-step run | $/verified bug | $/customer/month (3,000 runs) |
-|---|---|---|---|
-| Replay only | $0.00002 | $0.00004 | ~$1–7 (mostly fixed platform costs) |
-| **Hybrid** (80% replay, Haiku, 10% Sonnet, 5% GPU vision) | **$0.019** | $0.04 | **~$59** |
-| Haiku every step | $0.029 | $0.06 | ~$87 |
-| DeepSeek Flash (priced, not run) | $0.055 | $0.11 | ~$167 |
-| Sonnet every step | $0.70 | $1.40 | ~$2,100 |
+<p align="center">
+  <img src="docs/assets/finding-detail.png" width="860" alt="Sentra finding detail for FN-CPN-DB: the cart expects $74.25 but shows $82.40, with a screenshot of the coupon applied at checkout">
+</p>
 
-Hybrid subscription price: **~$197 / $296 / $591 per customer per month at 70 / 80 / 90% margin.**
+The demo shop, Lumen Supply, has one planted bug: the `SAVE10` coupon takes $0.10 off instead of 10%. The check expects $74.25; the cart shows $82.40. Sentra keeps the failing step, the expected and actual values, and the screenshot from the browser. The dashboard at `localhost:5180` streams the run while it happens.
 
-## Layout
-| Path | What |
+`npm test` ends with the finding. `npm run demo:verify` runs the loop with a fix: the good patch goes **Verified**, the regression patch stays **Unverified**.
+
+## Quick start
+
+Prerequisites: Node 22 or newer, git, and Python 3 for the HTML report (the run still works without it).
+
+```bash
+git clone https://github.com/takoshonia/Breakpoint.git
+cd Breakpoint
+npm install
+npm test
+```
+
+`npm install` downloads Chromium for Playwright. The first `npm test` copies the demo shop into `.demo/app` and starts the app, runner, API and dashboard. The run ends with:
+
+```text
+[9/12] route coverage
+
+No confirmed bugs. Scenario executions: 25 planned, 25 run, 24 passed, 1 failed, 0 blocked, 0 skipped.
+
+Report: /path/to/Breakpoint/.demo/app/.sentra/reports/<run>/report.html
+```
+
+The one failure is the planted coupon bug. `npm test` does not do model triage, so the failure stays a failed check rather than a confirmed bug. The stack keeps running after the command and prints the PID to stop it. The repository is named `Breakpoint` on GitHub; Sentra is the product.
+
+## Usage
+
+| Command | What it does |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md` | agent instructions (`CLAUDE.md` imports `AGENTS.md`) |
-| `.ai/` | architecture (decided + open), patterns, skills source, project facts |
-| `.claude/skills/` | hand copy of `.ai/skills/` for Claude Code |
-| `apps/main-fe/` | dashboard: React, Vite, Tailwind, JSON mocks (`npm run dev`, port 5180) |
-| `apps/api/` | HTTP API: Hono on Node, in-memory store (`npm run dev:api`, port 5181) |
-| `packages/contracts/` | Zod schemas shared by everything |
-| `apps/runner/` | `/sentra` runner: local daemon + CLI (`sentra-runner`, port 5182), pinned Playwright 1.65.1 / Chromium 159.0.8154.6; `npm run install:browsers -w @sentra/runner`, then `npm run cli -w @sentra/runner -- daemon start`. all contract commands registered incl. baseline/verify; no end-to-end or real target-app run proven |
-| `ml/` | all AI training + eval work; scripts run from inside `ml/` (`cd ml && ./.venv-vlm/bin/python step3_gui_eval/...`) |
-| `ml/step3_gui_eval/` | data capture, Claude/floor/oracle eval, MLX vision eval, report |
-| `ml/step4_gui_venus/` | UI-Venus fine-tuning data, RunPod control, pod job, grading |
-| `ml/data/` | screenshots + labels (eval, train, pod bundle), git-ignored |
-| `ml/runs/` | raw per-arm outputs, pod results, Together/RunPod job state |
-| `ml/results/`, `ml/reports/` | generated GUI-eval reports |
-| `ml/models/` | MLX Qwen3.5-4B base/tuned, tuned UI-Venus 2B (git-ignored, ~10 GB) |
-| `ml/logs/` | training/eval pipeline logs |
-| `step5_infra/` | VPS infra benchmark, planner eval, cost model (see its README) |
-| `runs/infra_bench/`, `results/infra_report/`, `reports/infra_report.html` | infra benchmark data + reports |
-| `.venv-vlm` | symlink to `../ai-traning-lab/.venv-vlm` (Python 3.12, MLX, Playwright); `ml/.venv-vlm` links here |
-| `.env` | API keys (git-ignored, chmod 600); `ml/.env` links here |
+| `npm run demo:verify` | Runs the full loop twice: a good patch should be **Verified**, a regression patch should be **Unverified**. |
+| `npm test -- --headed` | Shows the Chromium windows while the checks run. |
+| `npm test -- --recalibrate` | Measures browser capacity again instead of using the cached result. |
+| `npm start` | Starts the stack without running checks. |
 
-## Next experiments (planned, not started)
-1. Confidence routing: agreement between 2B and 8B (free, offline), then logprob + verifier.
-2. Missing-target detection (`[-1,-1]` refusals, near-miss negatives).
-3. Instruction translation (Haiku/Sonnet rewrites instructions for the 2B).
-4. GPU concurrency (1–20 agents on one L40S).
-5. Complete 5–20-step workflows: planner + locator vs Sonnet only.
-6. Chart data gap: more chart screens with visual, position-based instructions. This is the biggest accuracy lever.  
+Ports default to 5180 (dashboard), 5181 (API), 5182 (runner) and 5190 (demo app). Override them with `FE_PORT`, `API_PORT`, `SENTRA_RUNNER_PORT` and `DEMO_APP_PORT`. More detail: [`demo/README.md`](demo/README.md).
+
+## What the demo proves
+
+Measured on the demo fixture in this checkout (macOS 26.6.2 arm64, Node 24.21.0, headless Chromium):
+
+| Check | Result |
+|---|---|
+| Executions | 25 planned, 25 run, 24 passed, 1 failed |
+| Browser capacity | 4 effective slots from a cached measurement; tiers 1, 2 and 4 validated |
+| Engine | Chromium 159.0.8154.6 headless-shell via Playwright 1.65.1 |
+| Good patch | Verified (the failing coupon check turns green) |
+| Regression patch | Unverified (other flows regress and the defect signature does not match) |
+
+The repo also contains `apps/cloud` and `apps/cli` (`sentra-qa`) for hosted runs, a model proxy and a GitHub PR bot. That code is merged but not hosted; the local demo above does not use it.
+
+What it does not do yet:
+
+- Chromium only. The runner rejects WebKit and Firefox, and it does not claim real device or OS coverage.
+- Profiles simulate screen size, network, a failing service and an impatient user; they are not real devices.
+- The `/sentra` agent flow for your own repository is implemented through the runner, but no end-to-end run on a real app has been proven. The deterministic demo is the proof today.
+- Test authoring is hand-written JSON in `demo/tests/`. There is no test recorder.
+- The local demo has no auth and no PR trigger. Cloud and CLI code is included but not deployed; the demo does not need it.
+
+## Research
+
+`ml/` asks whether a small self-hosted vision model can replace a frontier model for click grounding. On 164 held-out targets:
+
+| Locator | Click accuracy | Cost per 1k steps |
+|---|---|---|
+| Sonnet 5.5 via `claude -p`, accessibility refs | **76.8%** | $44.5 |
+| UI-Venus-1.5 8B, self-hosted L40S | 71.3% | ~$0.08 |
+| UI-Venus-1.5 2B, self-hosted L40S | 67.1% | ~$0.03 |
+| Fuzzy text match (floor) | 40.2% | $0 |
+
+Fine-tuning did not improve the 8B (71.3% before and after, 95% CI −4.9 to +4.9). Infra benchmarks put 13–20 browser agents on a 6 vCPU, 12 GB VPS at ~$8/month; CPU, not RAM, is the limit. Full tables, methods and cost model: [`docs/research/findings.md`](docs/research/findings.md).
+
+## Compatibility
+
+Tested on macOS 26.6.2 arm64 with Node 24.21.0. Linux and Windows paths exist in the scripts; Windows CI is currently red at `demo:verify`, so only macOS is claimed as tested. No WebKit or Firefox.
+
+## Docs
+
+| Read | What is there |
+|---|---|
+| [`demo/README.md`](demo/README.md) | Every demo command, port override and reset step |
+| [`docs/sentra-run/index.md`](docs/sentra-run/index.md) | Run pipeline, phases and command contracts |
+| [`docs/features/`](docs/features) | PRDs for find, fix and verify |
+| [`docs/sentra-cloud/index.md`](docs/sentra-cloud/index.md) | Cloud and CLI architecture, status and limits |
+| [`docs/research/findings.md`](docs/research/findings.md) | Model and infra measurements |
+| [`.ai/architecture/README.md`](.ai/architecture/README.md) | What is decided and what is still open |
+| [`apps/cli/README.md`](apps/cli/README.md) | `sentra-qa` CLI, config and GitHub PR bot |
+
+## Contributing
+
+Built by three people for a weekend hackathon. Open an issue before a change larger than a typo. Run `npm run typecheck` and `npm run build` before sending a patch.
+
+## Licence
+
+No licence has been chosen yet. Ask before reusing the code.

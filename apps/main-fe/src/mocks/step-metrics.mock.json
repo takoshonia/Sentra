@@ -1,5 +1,0 @@
-[
-  { "model": "ui-venus-1.5-2b", "inputTokens": 1180, "outputTokens": 12, "costUsd": 0.00003, "durationMs": 80 },
-  { "model": "ui-venus-1.5-8b", "inputTokens": 1180, "outputTokens": 12, "costUsd": 0.00008, "durationMs": 270 },
-  { "model": "claude-haiku-5-5", "inputTokens": 2400, "outputTokens": 180, "costUsd": 0.0019, "durationMs": 4000 }
-]

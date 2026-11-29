@@ -1,6 +1,9 @@
 # Sentra Cloud, one-command CLI and PR bot · Technical Implementation
 
-Implementation plan for `npx @sentra/cli` (local one-command testing), the GitHub PR bot (`init github`, one summary comment per PR, `@sentra` comment commands), Sentra Cloud (upload, hosted dashboard and replay, GitHub OIDC identity, usage quotas, free QA model proxy) and the replay video.
+Implementation plan for `npx sentra-qa` (local one-command testing), the GitHub PR bot (`init github`, one summary comment per PR, `@sentra` comment commands), Sentra Cloud (upload, hosted dashboard and replay, GitHub OIDC identity, usage quotas, free QA model proxy) and the replay video.
+
+**Status:** the code for P1–P25 is merged on `main`. Sentra Cloud is not deployed or hosted: there is no public URL, and `cloudUrl` has no built-in default.
+
 Scope = everything in the PRD except the items it marks "Later". Out of scope = billing, accounts, run history, fixing in CI, GitHub App, record mode and self-healing (the last three are optional phases O1 to O3).
 Input (read-only): `docs/features/sentra-cloud-prd.md`. Base commit: `origin/main` at `2bc2bbc`.
 
@@ -70,7 +73,7 @@ Owned-file counts include test files. Three slices go over the 1–4 rule: P1, b
 
 | Thing | Name |
 |---|---|
-| CLI workspace | `apps/cli`, package `@sentra/cli` (publish name is Open item 4), bin `sentra` |
+| CLI workspace | `apps/cli`, package `sentra-qa` (bin `sentra`) |
 | Cloud workspace | `apps/cloud`, package `@sentra/cloud`, default port 5300 |
 | Model provider workspace | `packages/model-provider`, package `@sentra/model-provider` |
 | New contract files | `packages/contracts/src/cloud.ts`, `cli.ts`, `model.ts` |
@@ -155,7 +158,7 @@ Owned-file counts include test files. Three slices go over the 1–4 rule: P1, b
 1. **AI for local `npx` runs.** Default: none in v1. Later option: GitHub device-flow sign-in from the terminal, giving an identity for the model proxy. No toggle is built now.
 2. **Private-repo dashboard links.** Default: unguessable link anyone can open. Later option: GitHub sign-in check against repo access for private and internal repos. `CloudRunMeta.visibility` is stored so this can be added without migration.
 3. **Tier limit values.** Placeholders as in Decisions; change `plans.json` only.
-4. **npm name.** `@sentra/cli` if the `sentra` npm org is free, else `@sentra-qa/cli`. The name appears in exactly two places: `apps/cli/package.json` (P2) and the `CLI_PACKAGE_NAME` constant (P13, used by the workflow template). The user checks `npm view @sentra/cli` and creates the org before P25.
+4. **npm name.** Resolved: `sentra-qa`, bin `sentra`. The package is published; npm latest is `0.1.0` while this checkout is `0.1.1` (publish pending). The name appears in exactly two places: `apps/cli/package.json` and the `CLI_PACKAGE_NAME` constant (P13, used by the workflow template).
 5. **VPS domain and TLS.** No domain or certificate exists, and port 80 is closed on the shared box. Default plan in [deploy.md](deploy.md): a subdomain with Caddy for TLS on ports 80 and 443. Until then, `SENTRA_CLOUD_PUBLIC_URL` can be a plain `http://<ip>:5300` for hackathon testing only.
 6. **DeepSeek model id and price.** The exact id for "DeepSeek 4.1 Flash" goes in `SENTRA_MODEL_ID` (config). Price unknown, so `costUsd` stays null.
 7. **Fork PRs** beyond skipping (for example running without cloud, posting nothing).

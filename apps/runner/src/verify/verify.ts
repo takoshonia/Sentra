@@ -3,7 +3,7 @@ import { readFile, readdir, realpath, rename, unlink, writeFile } from "node:fs/
 import { isAbsolute, join, relative, sep } from "node:path";
 import { randomUUID } from "node:crypto";
 import { BaselineFileSchema, ReplayRecordSchema, ReproResultSchema, VerifyResultSchema } from "@sentra/contracts";
-import type { BaselineResult, ConditionEvent, ImpactedScenario, PlanExecution, ReplayRecord, ReproResult, ScenarioAction, StepLogEntry, VerifyResult } from "@sentra/contracts";
+import type { BaselineResult, ConditionEvent, PlanExecution, ReplayRecord, ReproResult, ScenarioAction, StepLogEntry, VerifyResult } from "@sentra/contracts";
 import { parseBugNote } from "../counting/bug-notes";
 import { checkAppInstance, startRunInstance, stopAppInstance } from "../instances/app-instance";
 import type { AppInstanceHandle } from "../instances/app-instance";
@@ -13,7 +13,7 @@ import { readReproInputs } from "../repro/repro-inputs";
 import type { ActiveRunView } from "../run/run-manager";
 import { writeJsonAtomic } from "../run/run-folder";
 import { readConditionEvents, readStepLog } from "../run/step-log";
-import { attemptEvidenceIssues, conditionEvidenceIssues, contentHash, executeFreshRepro, fileHash, freezeInputs, inputDriftReasons, InstanceCleanupError, sameData } from "./baseline";
+import { attemptEvidenceIssues, conditionEvidenceIssues, contentHash, executeFreshRepro, fileHash, inputDriftReasons, InstanceCleanupError, sameData } from "./baseline";
 import type { FrozenInputs, VerificationDeps } from "./baseline";
 import { selectImpactedScenarios } from "./impact";
 import { geometryEvidencePath, readGeometryEvidence } from "../visual/geometry-evidence";
